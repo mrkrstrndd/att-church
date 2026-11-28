@@ -167,6 +167,36 @@ export class EventsComponent implements OnInit {
     return this.auth.isAdmin() || this.auth.isCellLeader();
   }
 
+  eventPhase(item: EventListItem): 'today' | 'upcoming' | 'done' {
+    const today = this.localDateKey();
+    if (today < item.startDate) {
+      return 'upcoming';
+    }
+    if (today > item.endDate) {
+      return 'done';
+    }
+    return 'today';
+  }
+
+  canCheckInNow(item: EventListItem): boolean {
+    return this.canCheckIn() && this.eventPhase(item) === 'today';
+  }
+
+  eventStatusLabel(item: EventListItem): string {
+    return this.eventPhase(item) === 'upcoming' ? 'This event is upcoming.' : 'This event is already done.';
+  }
+
+  eventStatusIcon(item: EventListItem): string {
+    return this.eventPhase(item) === 'upcoming' ? 'schedule' : 'event_available';
+  }
+
+  private localDateKey(date = new Date()): string {
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, '0');
+    const day = `${date.getDate()}`.padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
   private confirmForceDelete(item: EventListItem, message: string): void {
     const data: ConfirmDialogData = {
       title: 'Attendance history will be deleted',

@@ -69,7 +69,7 @@
                 <span class="avatar">{{ memberInitials(member) }}</span>
                 <div>
                   <strong>{{ member.fullName }}</strong>
-                  <small>{{ member.email }}</small>
+                  <small>{{ member.email || 'No email' }}</small>
                 </div>
                 @if (member.isLeader) {
                   <span class="mini-badge">Leader</span>

@@ -15,7 +15,7 @@ public record UserProfileDto(
     string DisplayName,
     string FirstName,
     string LastName,
-    string Email,
+    string? Email,
     IReadOnlyList<string> Roles,
     Guid? CellId,
     string? CellName,

@@ -3,7 +3,7 @@ import { Role } from './auth.model';
 export interface AttendanceMember {
   id: string;
   fullName: string;
-  email: string;
+  email: string | null;
   cellName: string | null;
   roles: Role[];
   checkedInAt: string | null;

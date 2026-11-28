@@ -122,7 +122,7 @@
                 <span class="avatar">{{ memberInitials(member) }}</span>
                 <span class="person-row__copy">
                   <strong>{{ member.fullName }}</strong>
-                  <small>{{ member.cellName || 'Unassigned' }} · {{ member.email }}</small>
+                  <small>{{ member.cellName || 'Unassigned' }} · {{ member.email || 'No email' }}</small>
                 </span>
                 <span class="chips">
                   @for (role of member.roles; track role) {

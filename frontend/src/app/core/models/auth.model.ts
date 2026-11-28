@@ -7,7 +7,7 @@ export interface UserProfile {
   displayName: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   roles: Role[];
   cellId: string | null;
   cellName: string | null;

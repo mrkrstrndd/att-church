@@ -192,6 +192,32 @@ th.mat-mdc-header-cell {
   font-size: 1rem;
 }
 
+.event-status {
+  display: inline-grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-right: 0.3rem;
+  border-radius: 0.55rem;
+  cursor: help;
+  place-items: center;
+}
+
+.event-status mat-icon {
+  font-size: 1.15rem;
+  height: 1.15rem;
+  width: 1.15rem;
+}
+
+.event-status--upcoming {
+  background: rgba(232, 117, 26, 0.1);
+  color: var(--church-orange-deep);
+}
+
+.event-status--done {
+  background: rgba(78, 44, 24, 0.06);
+  color: var(--church-muted);
+}
+
 .danger {
   color: #a33d31;
 }

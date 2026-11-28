@@ -5,7 +5,7 @@ public class Member
     public Guid Id { get; set; } = Guid.NewGuid();
     public string LastName { get; set; } = string.Empty;
     public string FirstName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
+    public string? Email { get; set; }
     public string? PhoneNo { get; set; }
     public string QrToken { get; set; } = MemberQrCode.NewToken();
 

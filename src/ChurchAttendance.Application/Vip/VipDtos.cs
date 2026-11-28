@@ -3,7 +3,7 @@ namespace ChurchAttendance.Application.Vip;
 public record VipReportItemDto(
     Guid Id,
     string FullName,
-    string Email,
+    string? Email,
     string? PhoneNo,
     string? InvitedByName,
     int SignInCount,

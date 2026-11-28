@@ -13,13 +13,13 @@
           <strong>{{ member.fullName }}</strong>
           <mat-icon>{{ expanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
         </span>
-        <small>{{ member.email }}</small>
+        <small>{{ member.email || 'No email' }}</small>
         <small class="leads-label">Leads {{ ledCell?.name }}</small>
       </button>
     } @else {
       <div class="member-copy">
         <strong>{{ member.fullName }}</strong>
-        <small>{{ member.email }}</small>
+        <small>{{ member.email || 'No email' }}</small>
         @if (ledCell) {
           <small class="leads-label">Leads {{ ledCell.name }}</small>
         }

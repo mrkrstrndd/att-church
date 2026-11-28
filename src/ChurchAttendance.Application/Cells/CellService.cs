@@ -181,7 +181,7 @@ public class CellService
             query = query.Where(m =>
                 m.FirstName.ToLower().Contains(term) ||
                 m.LastName.ToLower().Contains(term) ||
-                m.Email.ToLower().Contains(term) ||
+                (m.Email != null && m.Email.ToLower().Contains(term)) ||
                 (m.PhoneNo != null && m.PhoneNo.ToLower().Contains(term)));
         }
 

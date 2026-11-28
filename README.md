@@ -9,9 +9,9 @@ Built from the supplied technical specification with **ASP.NET Core 8**, **Postg
 ## Features
 
 - **JWT authentication** with 15-minute access tokens, rotating hashed refresh tokens, "Remember me" (30 days), account lockout after five failed attempts, and forced first-login password change.
-- **Members** with multiple roles (`Member`, `VIP`, `CellLeader`, `Admin`), optional cell assignment, soft deletion, filtered/paged directory, and optional login-account creation. Creating login accounts is restricted to Admins.
+- **Members** with multiple roles (`Member`, `VIP`, `CellLeader`, `Admin`), an optional email address, optional cell assignment, soft deletion, filtered/paged directory, and optional login-account creation. Creating login accounts is restricted to Admins.
 - **Cells** with exactly one validated `CellLeader`, no member cap, an expandable table showing each cell's members, multi-level nested member views for members who also lead a cell, add/remove members, and soft deletion. Cell leaders from other cells are available in the add-member picker and move into the selected cell when added.
-- **Events** with a single-day/multi-day toggle, server-generated `event_days`, a month filter with month-grouped lists, and protected date edits when attendance already exists.
+- **Events** with a single-day/multi-day toggle, server-generated `event_days`, a month filter with month-grouped lists, and protected date edits when attendance already exists. The Attendance action is available only while the event is current; future events show an upcoming icon and past events show a completed icon, both with tooltips.
 - **Attendance check-in** for Admins and Cell Leaders, with idempotent check-ins, per-day tabs, search, live counts, and undo.
 - **QR check-in**: every member has a unique QR pass, available from **Members → Edit member**, with download/print and rotation. Attendance pages include a camera QR scanner plus image-upload fallback.
 - **QR attendance station**: a dedicated full-screen scanner at `/qr-attendance`, opened from the QR icon on the login page. Admins sign in and choose an event day first; the page shows the live camera on the left and a running list of successfully scanned attendees on the right. It uses Nimiq `qr-scanner`'s scan-region and code-outline overlays, with a flashlight toggle on supported devices.
@@ -263,6 +263,8 @@ The specification left several decisions open. This implementation uses:
 - **Leader membership:** cell leadership and cell membership are independent. Creating/updating a cell no longer automatically adds the leader to that cell; a CellLeader may belong to another leader's cell or be explicitly added to their own. The add-member picker includes CellLeaders from other cells, excludes the current cell's leader, and blocks adding that leader through the API.
 - **Nested leader view:** when a CellLeader is also a member of another cell, clicking their name in the expanded cell list shows the members of the cell they lead. This repeats recursively for any nested member who also leads a cell, with cycle protection.
 - **Attendance:** manual check-in or QR scan by Admins and Cell Leaders. A Cell Leader can only see/check in members of the cell they lead.
+- **Event attendance window:** the Events list shows **Attendance** only when today falls within the event's date range. A future event shows an upcoming status icon; a completed event shows a completed status icon, each with an explanatory tooltip.
+- **Member email:** email is optional. When supplied it must be valid and unique; members without email display as **No email** throughout the directory, cells, attendance, and reports.
 - **Member QR passes:** one stable opaque token per member; only Admins can view or rotate a member’s QR code.
 - **Dashboard scope:** Admins see all data; Cell Leaders see aggregate data scoped to their own cell. Events-this-month counts remain church-wide.
 - **Dashboard item (e):** implemented as a **Recent events** widget.
@@ -317,6 +319,10 @@ Covered: token storage for Remember me, refresh rotation, login form validation,
 | VIP check-in | VIP tracking |
 |---|---|
 | ![VIP check-in](docs/screenshots/vip-checkin.png) | ![VIP tracking](docs/screenshots/vip.png) |
+
+| Events |
+|---|
+| ![Events](docs/screenshots/events.png) |
 
 ## Notes on the reference specification
 

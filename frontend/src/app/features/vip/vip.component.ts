@@ -49,7 +49,7 @@ export class VipComponent implements OnInit {
     return members.filter(
       (member) =>
         member.fullName.toLowerCase().includes(term) ||
-        member.email.toLowerCase().includes(term) ||
+        (member.email ?? '').toLowerCase().includes(term) ||
         (member.phoneNo ?? '').toLowerCase().includes(term) ||
         (member.invitedByName ?? '').toLowerCase().includes(term)
     );
@@ -110,7 +110,7 @@ export class VipComponent implements OnInit {
     const header = ['VIP name', 'Email', 'Phone', 'Invited by', 'Sign-ins', 'VIP since'];
     const rows = report.members.map((member) => [
       member.fullName,
-      member.email,
+      member.email ?? '',
       member.phoneNo ?? '',
       member.invitedByName ?? 'Walk-in',
       member.signInCount.toString(),

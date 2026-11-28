@@ -67,7 +67,7 @@ export class MemberFormDialogComponent {
   readonly form = this.fb.nonNullable.group({
     lastName: [this.data.member?.lastName ?? '', [Validators.required, Validators.maxLength(100)]],
     firstName: [this.data.member?.firstName ?? '', [Validators.required, Validators.maxLength(100)]],
-    email: [this.data.member?.email ?? '', [Validators.required, Validators.email, Validators.maxLength(255)]],
+    email: [this.data.member?.email ?? '', [Validators.email, Validators.maxLength(255)]],
     phoneNo: [
       this.data.member?.phoneNo ?? '',
       [Validators.pattern(/^\+?[0-9\s\-]{7,20}$/)]
@@ -166,7 +166,7 @@ export class MemberFormDialogComponent {
     const payload: MemberPayload = {
       lastName: value.lastName.trim(),
       firstName: value.firstName.trim(),
-      email: value.email.trim(),
+      email: value.email.trim() || null,
       phoneNo: value.phoneNo.trim() || null,
       cellId: value.cellId || null,
       roles: this.roles

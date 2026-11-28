@@ -5,7 +5,7 @@ export interface Member {
   lastName: string;
   firstName: string;
   fullName: string;
-  email: string;
+  email: string | null;
   phoneNo: string | null;
   cellId: string | null;
   cellName: string | null;
@@ -25,7 +25,7 @@ export interface CreateLogin {
 export interface MemberPayload {
   lastName: string;
   firstName: string;
-  email: string;
+  email: string | null;
   phoneNo: string | null;
   roles: Role[];
   cellId: string | null;
@@ -53,7 +53,7 @@ export interface VipLookup {
   firstName: string;
   lastName: string;
   fullName: string;
-  email: string;
+  email: string | null;
   phoneNo: string | null;
   invitedByName: string | null;
 }

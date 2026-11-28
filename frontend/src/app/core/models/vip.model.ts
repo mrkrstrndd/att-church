@@ -1,7 +1,7 @@
 export interface VipReportItem {
   id: string;
   fullName: string;
-  email: string;
+  email: string | null;
   phoneNo: string | null;
   invitedByName: string | null;
   signInCount: number;

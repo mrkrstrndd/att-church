@@ -84,7 +84,7 @@
             <th mat-header-cell *matHeaderCellDef>Contact</th>
             <td mat-cell *matCellDef="let member">
               <div class="contact-cell">
-                <span>{{ member.email }}</span>
+                <span>{{ member.email || 'No email' }}</span>
                 <small>{{ member.phoneNo || 'No phone number' }}</small>
               </div>
             </td>

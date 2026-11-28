@@ -30,7 +30,7 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
         builder.Property(m => m.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
         builder.Property(m => m.LastName).HasColumnName("last_name").HasMaxLength(100).IsRequired();
         builder.Property(m => m.FirstName).HasColumnName("first_name").HasMaxLength(100).IsRequired();
-        builder.Property(m => m.Email).HasColumnName("email").HasMaxLength(255).IsRequired();
+        builder.Property(m => m.Email).HasColumnName("email").HasMaxLength(255);
         builder.Property(m => m.PhoneNo).HasColumnName("phone_no").HasMaxLength(30);
         builder.Property(m => m.QrToken)
             .HasColumnName("qr_token")
