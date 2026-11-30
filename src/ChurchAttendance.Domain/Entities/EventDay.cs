@@ -8,5 +8,6 @@ public class EventDay
     public DateOnly EventDate { get; set; }
     public int ServiceNumber { get; set; } = 1;
     public TimeOnly? StartTime { get; set; }
+    public TimeOnly? EndTime { get; set; }
     public ICollection<Attendance> AttendanceRecords { get; set; } = new List<Attendance>();
 }

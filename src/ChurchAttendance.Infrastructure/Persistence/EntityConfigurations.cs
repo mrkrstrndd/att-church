@@ -202,6 +202,7 @@ public class EventDayConfiguration : IEntityTypeConfiguration<EventDay>
         builder.Property(d => d.EventDate).HasColumnName("event_date");
         builder.Property(d => d.ServiceNumber).HasColumnName("service_number").HasDefaultValue(1);
         builder.Property(d => d.StartTime).HasColumnName("start_time");
+        builder.Property(d => d.EndTime).HasColumnName("end_time");
 
         builder.HasIndex(d => new { d.EventId, d.EventDate, d.ServiceNumber }).IsUnique();
         builder.HasOne(d => d.Event)

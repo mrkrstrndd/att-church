@@ -5,6 +5,7 @@ public record EventDayDto(
     DateOnly EventDate,
     int ServiceNumber,
     TimeOnly? StartTime,
+    TimeOnly? EndTime,
     int AttendanceCount);
 
 public record EventListItemDto(
@@ -18,8 +19,10 @@ public record EventListItemDto(
     int AttendanceCount,
     Guid? RecurringEventId,
     bool HasSecondService,
-    TimeOnly? FirstServiceTime,
-    TimeOnly? SecondServiceTime);
+    TimeOnly? FirstServiceStartTime,
+    TimeOnly? FirstServiceEndTime,
+    TimeOnly? SecondServiceStartTime,
+    TimeOnly? SecondServiceEndTime);
 
 public record EventDto(
     Guid Id,
@@ -32,8 +35,10 @@ public record EventDto(
     DateTimeOffset CreatedAt,
     Guid? RecurringEventId,
     bool HasSecondService,
-    TimeOnly? FirstServiceTime,
-    TimeOnly? SecondServiceTime);
+    TimeOnly? FirstServiceStartTime,
+    TimeOnly? FirstServiceEndTime,
+    TimeOnly? SecondServiceStartTime,
+    TimeOnly? SecondServiceEndTime);
 
 public record CreateEventRequest(
     string? Name,
@@ -55,8 +60,10 @@ public record CreateRecurringEventRequest(
     int? DayOfWeek,
     string? Duration,
     string? ServiceMode,
-    string? FirstServiceTime,
-    string? SecondServiceTime);
+    string? FirstServiceStartTime,
+    string? FirstServiceEndTime,
+    string? SecondServiceStartTime,
+    string? SecondServiceEndTime);
 
 public record RecurringEventResultDto(
     Guid RecurringEventId,
@@ -65,8 +72,10 @@ public record RecurringEventResultDto(
     DateOnly GeneratedThrough,
     int Occurrences,
     bool HasSecondService,
-    TimeOnly FirstServiceTime,
-    TimeOnly? SecondServiceTime);
+    TimeOnly FirstServiceStartTime,
+    TimeOnly FirstServiceEndTime,
+    TimeOnly? SecondServiceStartTime,
+    TimeOnly? SecondServiceEndTime);
 
 public record EventMonthDto(string Month, int EventCount);
 

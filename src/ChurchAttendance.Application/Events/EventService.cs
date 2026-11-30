@@ -63,7 +63,9 @@ public class EventService
                 e.RecurringEventId,
                 e.Days.Any(d => d.ServiceNumber == 2),
                 e.Days.Where(d => d.ServiceNumber == 1).Select(d => d.StartTime).FirstOrDefault(),
-                e.Days.Where(d => d.ServiceNumber == 2).Select(d => d.StartTime).FirstOrDefault()))
+                e.Days.Where(d => d.ServiceNumber == 1).Select(d => d.EndTime).FirstOrDefault(),
+                e.Days.Where(d => d.ServiceNumber == 2).Select(d => d.StartTime).FirstOrDefault(),
+                e.Days.Where(d => d.ServiceNumber == 2).Select(d => d.EndTime).FirstOrDefault()))
             .ToListAsync(ct);
 
         return PagedResult<EventListItemDto>.Create(items, page, pageSize, total);
@@ -96,11 +98,11 @@ public class EventService
             .Where(d => d.EventId == id)
             .OrderBy(d => d.EventDate)
             .ThenBy(d => d.ServiceNumber)
-            .Select(d => new EventDayDto(d.Id, d.EventDate, d.ServiceNumber, d.StartTime, d.AttendanceRecords.Count))
+            .Select(d => new EventDayDto(d.Id, d.EventDate, d.ServiceNumber, d.StartTime, d.EndTime, d.AttendanceRecords.Count))
             .ToListAsync(ct);
 
-        var firstServiceTime = days.FirstOrDefault(d => d.ServiceNumber == 1)?.StartTime;
-        var secondServiceTime = days.FirstOrDefault(d => d.ServiceNumber == 2)?.StartTime;
+        var firstService = days.FirstOrDefault(d => d.ServiceNumber == 1);
+        var secondService = days.FirstOrDefault(d => d.ServiceNumber == 2);
 
         return new EventDto(
             ev.Id,
@@ -113,8 +115,10 @@ public class EventService
             ev.CreatedAt,
             ev.RecurringEventId,
             days.Any(d => d.ServiceNumber == 2),
-            firstServiceTime,
-            secondServiceTime);
+            firstService?.StartTime,
+            firstService?.EndTime,
+            secondService?.StartTime,
+            secondService?.EndTime);
     }
 
     public async Task<EventDto> CreateAsync(CreateEventRequest request, ActorContext actor, CancellationToken ct = default)
@@ -164,13 +168,21 @@ public class EventService
             throw new AppValidationException(nameof(request.ServiceMode), "Choose one service or two services.");
 
         var dayOfWeek = (DayOfWeek)request.DayOfWeek.Value;
-        var firstServiceTime = ParseTime(request.FirstServiceTime, nameof(request.FirstServiceTime));
-        TimeOnly? secondServiceTime = null;
+        var firstServiceStart = ParseTime(request.FirstServiceStartTime, nameof(request.FirstServiceStartTime));
+        var firstServiceEnd = ParseTime(request.FirstServiceEndTime, nameof(request.FirstServiceEndTime));
+        if (firstServiceEnd <= firstServiceStart)
+            throw new AppValidationException(nameof(request.FirstServiceEndTime), "The first service must end after it starts.");
+
+        TimeOnly? secondServiceStart = null;
+        TimeOnly? secondServiceEnd = null;
         if (serviceMode == "two")
         {
-            secondServiceTime = ParseTime(request.SecondServiceTime, nameof(request.SecondServiceTime));
-            if (secondServiceTime <= firstServiceTime)
-                throw new AppValidationException(nameof(request.SecondServiceTime), "The second service must start after the first service.");
+            secondServiceStart = ParseTime(request.SecondServiceStartTime, nameof(request.SecondServiceStartTime));
+            secondServiceEnd = ParseTime(request.SecondServiceEndTime, nameof(request.SecondServiceEndTime));
+            if (secondServiceEnd <= secondServiceStart)
+                throw new AppValidationException(nameof(request.SecondServiceEndTime), "The second service must end after it starts.");
+            if (secondServiceStart < firstServiceEnd)
+                throw new AppValidationException(nameof(request.SecondServiceStartTime), "The second service must start after the first service ends.");
         }
 
         var today = _clock.Today;
@@ -203,10 +215,11 @@ public class EventService
                 EventId = ev.Id,
                 EventDate = date,
                 ServiceNumber = 1,
-                StartTime = firstServiceTime
+                StartTime = firstServiceStart,
+                EndTime = firstServiceEnd
             });
 
-            if (secondServiceTime is not null)
+            if (secondServiceStart is not null && secondServiceEnd is not null)
             {
                 ev.Days.Add(new EventDay
                 {
@@ -214,7 +227,8 @@ public class EventService
                     EventId = ev.Id,
                     EventDate = date,
                     ServiceNumber = 2,
-                    StartTime = secondServiceTime
+                    StartTime = secondServiceStart,
+                    EndTime = secondServiceEnd
                 });
             }
 
@@ -230,9 +244,11 @@ public class EventService
             dayOfWeek,
             generatedThrough,
             occurrences,
-            secondServiceTime is not null,
-            firstServiceTime,
-            secondServiceTime);
+            secondServiceStart is not null,
+            firstServiceStart,
+            firstServiceEnd,
+            secondServiceStart,
+            secondServiceEnd);
     }
 
     public async Task<EventDto> DisableSecondServiceAsync(Guid id, CancellationToken ct = default)

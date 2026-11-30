@@ -300,14 +300,16 @@ export class AttendanceComponent implements OnInit {
   }
 
   serviceDayLabel(eventDay: EventDay): string {
-    const time = this.timeLabel(eventDay.startTime);
-    if (!time) {
+    const start = this.timeLabel(eventDay.startTime);
+    const end = this.timeLabel(eventDay.endTime);
+    if (!start) {
       return '';
     }
+    const range = end ? `${start} – ${end}` : start;
     if (this.event()?.hasSecondService) {
-      return `${eventDay.serviceNumber === 2 ? 'Afternoon' : 'Morning'} · ${time}`;
+      return `${eventDay.serviceNumber === 2 ? 'Afternoon' : 'Morning'} · ${range}`;
     }
-    return time;
+    return range;
   }
 
   private timeLabel(value: string | null): string {

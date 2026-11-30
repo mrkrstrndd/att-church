@@ -63,8 +63,10 @@ export class EventFormDialogComponent {
       recurringDay: [0],
       recurringDuration: ['month'],
       serviceMode: ['single'],
-      firstServiceTime: ['09:00'],
-      secondServiceTime: ['16:00'],
+      firstServiceStartTime: ['09:00'],
+      firstServiceEndTime: ['11:00'],
+      secondServiceStartTime: ['16:00'],
+      secondServiceEndTime: ['18:00'],
       isMultiDay: [this.data.event?.isMultiDay ?? false],
       startDate: [fromIsoDate(this.data.event?.startDate) as Date | null],
       endDate: [fromIsoDate(this.data.event?.endDate) as Date | null]
@@ -154,8 +156,10 @@ export class EventFormDialogComponent {
     recurringDay: number;
     recurringDuration: string;
     serviceMode: string;
-    firstServiceTime: string;
-    secondServiceTime: string;
+    firstServiceStartTime: string;
+    firstServiceEndTime: string;
+    secondServiceStartTime: string;
+    secondServiceEndTime: string;
   }): void {
     this.saving.set(true);
     this.events
@@ -165,8 +169,10 @@ export class EventFormDialogComponent {
         dayOfWeek: value.recurringDay,
         duration: value.recurringDuration as 'month' | 'year',
         serviceMode: value.serviceMode as 'single' | 'two',
-        firstServiceTime: value.firstServiceTime,
-        secondServiceTime: value.serviceMode === 'two' ? value.secondServiceTime : null
+        firstServiceStartTime: value.firstServiceStartTime,
+        firstServiceEndTime: value.firstServiceEndTime,
+        secondServiceStartTime: value.serviceMode === 'two' ? value.secondServiceStartTime : null,
+        secondServiceEndTime: value.serviceMode === 'two' ? value.secondServiceEndTime : null
       })
       .subscribe({
         next: (result) => {
@@ -188,18 +194,26 @@ export class EventFormDialogComponent {
 function eventFormValid(control: AbstractControl): ValidationErrors | null {
   const isRecurring = control.get('isRecurring')?.value as boolean;
   if (isRecurring) {
-    const firstTime = control.get('firstServiceTime')?.value as string;
-    const secondTime = control.get('secondServiceTime')?.value as string;
+    const firstStart = control.get('firstServiceStartTime')?.value as string;
+    const firstEnd = control.get('firstServiceEndTime')?.value as string;
+    const secondStart = control.get('secondServiceStartTime')?.value as string;
+    const secondEnd = control.get('secondServiceEndTime')?.value as string;
     const serviceMode = control.get('serviceMode')?.value as string;
-    if (!firstTime) {
+    if (!firstStart || !firstEnd) {
       return { firstServiceRequired: true };
     }
+    if (firstEnd <= firstStart) {
+      return { firstServiceInvalid: true };
+    }
     if (serviceMode === 'two') {
-      if (!secondTime) {
+      if (!secondStart || !secondEnd) {
         return { secondServiceRequired: true };
       }
-      if (secondTime <= firstTime) {
-        return { serviceTimeInvalid: true };
+      if (secondEnd <= secondStart) {
+        return { secondServiceInvalid: true };
+      }
+      if (secondStart < firstEnd) {
+        return { serviceOverlap: true };
       }
     }
     return null;

@@ -99,7 +99,9 @@ public class EventServiceTests
                 "month",
                 "two",
                 "09:00",
-                "16:00"),
+                "11:00",
+                "16:00",
+                "18:00"),
             TestDb.AdminActor());
 
         Assert.Equal(5, result.Occurrences);
@@ -113,8 +115,26 @@ public class EventServiceTests
             Assert.Equal(result.RecurringEventId, ev.RecurringEventId);
             Assert.Equal(2, ev.Days.Count);
             Assert.Equal(new TimeOnly(9, 0), ev.Days.Single(d => d.ServiceNumber == 1).StartTime);
+            Assert.Equal(new TimeOnly(11, 0), ev.Days.Single(d => d.ServiceNumber == 1).EndTime);
             Assert.Equal(new TimeOnly(16, 0), ev.Days.Single(d => d.ServiceNumber == 2).StartTime);
+            Assert.Equal(new TimeOnly(18, 0), ev.Days.Single(d => d.ServiceNumber == 2).EndTime);
         });
+    }
+
+    [Fact]
+    public async Task CreateRecurringAsync_RejectsServiceEndBeforeStart()
+    {
+        await using var db = TestDb.Create();
+        var clock = new FixedChurchClock(new DateOnly(2026, 12, 10));
+        var service = new EventService(db, clock, TestDb.ChurchSettings());
+
+        var exception = await Assert.ThrowsAsync<AppValidationException>(() =>
+            service.CreateRecurringAsync(
+                new CreateRecurringEventRequest(
+                    "Sunday Church Service", null, 0, "month", "single", "11:00", "09:00", null, null),
+                TestDb.AdminActor()));
+
+        Assert.Contains("FirstServiceEndTime", exception.Errors!.Keys);
     }
 
     [Fact]
@@ -125,7 +145,7 @@ public class EventServiceTests
         var service = new EventService(db, clock, TestDb.ChurchSettings());
 
         var result = await service.CreateRecurringAsync(
-            new CreateRecurringEventRequest("Sunday Church Service", null, 0, "month", "single", "10:30", null),
+            new CreateRecurringEventRequest("Sunday Church Service", null, 0, "month", "single", "10:30", "12:00", null, null),
             TestDb.AdminActor());
 
         var events = await db.Events.Include(e => e.Days).ToListAsync();
@@ -135,6 +155,7 @@ public class EventServiceTests
             var day = Assert.Single(ev.Days);
             Assert.Equal(1, day.ServiceNumber);
             Assert.Equal(new TimeOnly(10, 30), day.StartTime);
+            Assert.Equal(new TimeOnly(12, 0), day.EndTime);
         });
     }
 
@@ -145,7 +166,7 @@ public class EventServiceTests
         var clock = new FixedChurchClock(new DateOnly(2026, 12, 10));
         var service = new EventService(db, clock, TestDb.ChurchSettings());
         await service.CreateRecurringAsync(
-            new CreateRecurringEventRequest("Sunday Church Service", null, 0, "month", "two", "09:00", "16:00"),
+            new CreateRecurringEventRequest("Sunday Church Service", null, 0, "month", "two", "09:00", "11:00", "16:00", "18:00"),
             TestDb.AdminActor());
 
         var first = await db.Events.Include(e => e.Days).OrderBy(e => e.StartDate).FirstAsync();
@@ -163,7 +184,7 @@ public class EventServiceTests
         var clock = new FixedChurchClock(new DateOnly(2026, 12, 10));
         var service = new EventService(db, clock, TestDb.ChurchSettings());
         await service.CreateRecurringAsync(
-            new CreateRecurringEventRequest("Sunday Church Service", null, 0, "month", "two", "09:00", "16:00"),
+            new CreateRecurringEventRequest("Sunday Church Service", null, 0, "month", "two", "09:00", "11:00", "16:00", "18:00"),
             TestDb.AdminActor());
 
         var first = await db.Events.Include(e => e.Days).OrderBy(e => e.StartDate).FirstAsync();

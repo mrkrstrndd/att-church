@@ -176,8 +176,8 @@ export class EventsComponent implements OnInit {
   }
 
   serviceSummary(item: EventListItem): string {
-    const first = this.timeLabel(item.firstServiceTime);
-    const second = this.timeLabel(item.secondServiceTime);
+    const first = this.timeRange(item.firstServiceStartTime, item.firstServiceEndTime);
+    const second = this.timeRange(item.secondServiceStartTime, item.secondServiceEndTime);
     if (first && second) {
       return `${first} & ${second}`;
     }
@@ -188,7 +188,16 @@ export class EventsComponent implements OnInit {
     if (item.hasSecondService) {
       return '2 services';
     }
-    return item.firstServiceTime ? '1 service' : `${item.dayCount} ${item.dayCount === 1 ? 'day' : 'days'}`;
+    return item.firstServiceStartTime ? '1 service' : `${item.dayCount} ${item.dayCount === 1 ? 'day' : 'days'}`;
+  }
+
+  private timeRange(start: string | null, end: string | null): string {
+    const startLabel = this.timeLabel(start);
+    const endLabel = this.timeLabel(end);
+    if (startLabel && endLabel) {
+      return `${startLabel} – ${endLabel}`;
+    }
+    return startLabel;
   }
 
   disableSecondService(item: EventListItem): void {

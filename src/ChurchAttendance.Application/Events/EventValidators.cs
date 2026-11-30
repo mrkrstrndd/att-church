@@ -56,10 +56,15 @@ public class CreateRecurringEventRequestValidator : AbstractValidator<CreateRecu
             .NotEmpty()
             .Must(value => value is "single" or "two")
             .WithMessage("Choose one service or two services.");
-        RuleFor(x => x.FirstServiceTime).NotEmpty().WithMessage("Choose a time for the first service.");
-        RuleFor(x => x.SecondServiceTime)
+        RuleFor(x => x.FirstServiceStartTime).NotEmpty().WithMessage("Choose a start time for the first service.");
+        RuleFor(x => x.FirstServiceEndTime).NotEmpty().WithMessage("Choose an end time for the first service.");
+        RuleFor(x => x.SecondServiceStartTime)
             .NotEmpty()
             .When(x => string.Equals(x.ServiceMode, "two", StringComparison.OrdinalIgnoreCase))
-            .WithMessage("Choose a time for the second service.");
+            .WithMessage("Choose a start time for the second service.");
+        RuleFor(x => x.SecondServiceEndTime)
+            .NotEmpty()
+            .When(x => string.Equals(x.ServiceMode, "two", StringComparison.OrdinalIgnoreCase))
+            .WithMessage("Choose an end time for the second service.");
     }
 }
