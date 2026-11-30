@@ -6,6 +6,8 @@ export interface EventMonth {
 export interface EventDay {
   id: string;
   eventDate: string;
+  serviceNumber: number;
+  startTime: string | null;
   attendanceCount: number;
 }
 
@@ -18,6 +20,10 @@ export interface EventListItem {
   endDate: string;
   dayCount: number;
   attendanceCount: number;
+  recurringEventId: string | null;
+  hasSecondService: boolean;
+  firstServiceTime: string | null;
+  secondServiceTime: string | null;
 }
 
 export interface ChurchEvent {
@@ -29,6 +35,10 @@ export interface ChurchEvent {
   endDate: string;
   days: EventDay[];
   createdAt: string;
+  recurringEventId: string | null;
+  hasSecondService: boolean;
+  firstServiceTime: string | null;
+  secondServiceTime: string | null;
 }
 
 export interface EventPayload {
@@ -37,4 +47,25 @@ export interface EventPayload {
   isMultiDay: boolean;
   startDate: string;
   endDate: string;
+}
+
+export interface RecurringEventPayload {
+  name: string;
+  description: string | null;
+  dayOfWeek: number;
+  duration: 'month' | 'year';
+  serviceMode: 'single' | 'two';
+  firstServiceTime: string;
+  secondServiceTime: string | null;
+}
+
+export interface RecurringEventResult {
+  recurringEventId: string;
+  name: string;
+  dayOfWeek: number;
+  generatedThrough: string;
+  occurrences: number;
+  hasSecondService: boolean;
+  firstServiceTime: string;
+  secondServiceTime: string | null;
 }

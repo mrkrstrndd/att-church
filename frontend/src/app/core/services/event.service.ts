@@ -2,7 +2,14 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE, PagedResult } from '../api';
-import { ChurchEvent, EventListItem, EventMonth, EventPayload } from '../models/event.model';
+import {
+  ChurchEvent,
+  EventListItem,
+  EventMonth,
+  EventPayload,
+  RecurringEventPayload,
+  RecurringEventResult
+} from '../models/event.model';
 
 @Injectable({ providedIn: 'root' })
 export class EventService {
@@ -26,6 +33,14 @@ export class EventService {
 
   create(payload: EventPayload): Observable<ChurchEvent> {
     return this.http.post<ChurchEvent>(`${API_BASE}/events`, payload);
+  }
+
+  createRecurring(payload: RecurringEventPayload): Observable<RecurringEventResult> {
+    return this.http.post<RecurringEventResult>(`${API_BASE}/events/recurring`, payload);
+  }
+
+  disableSecondService(id: string): Observable<ChurchEvent> {
+    return this.http.post<ChurchEvent>(`${API_BASE}/events/${id}/disable-second-service`, {});
   }
 
   update(id: string, payload: EventPayload): Observable<ChurchEvent> {

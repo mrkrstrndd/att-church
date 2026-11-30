@@ -163,6 +163,62 @@ export class EventsComponent implements OnInit {
       : formatDate(item.startDate);
   }
 
+  timeLabel(value: string | null): string {
+    if (!value) {
+      return '';
+    }
+    const [hour, minute] = value.split(':').map(Number);
+    if (Number.isNaN(hour) || Number.isNaN(minute)) {
+      return value;
+    }
+    const date = new Date(2000, 0, 1, hour, minute);
+    return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(date);
+  }
+
+  serviceSummary(item: EventListItem): string {
+    const first = this.timeLabel(item.firstServiceTime);
+    const second = this.timeLabel(item.secondServiceTime);
+    if (first && second) {
+      return `${first} & ${second}`;
+    }
+    return first;
+  }
+
+  serviceCountLabel(item: EventListItem): string {
+    if (item.hasSecondService) {
+      return '2 services';
+    }
+    return item.firstServiceTime ? '1 service' : `${item.dayCount} ${item.dayCount === 1 ? 'day' : 'days'}`;
+  }
+
+  disableSecondService(item: EventListItem): void {
+    const data: ConfirmDialogData = {
+      title: 'Disable the second service?',
+      message: `The second service on ${this.dateLabel(item)} and its attendance sheet will be removed. The first service will remain.`,
+      confirmLabel: 'Disable second service',
+      destructive: true
+    };
+
+    this.dialog
+      .open(ConfirmDialogComponent, { data, width: '440px', maxWidth: '92vw' })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.eventsApi.disableSecondService(item.id).subscribe({
+          next: () => {
+            this.snackBar.open('The second service was disabled.', 'Close', { duration: 3500 });
+            this.refreshAll();
+          },
+          error: (error: unknown) =>
+            this.snackBar.open(apiErrorMessage(error, 'Could not disable the second service.'), 'Close', {
+              duration: 5000
+            })
+        });
+      });
+  }
+
   canCheckIn(): boolean {
     return this.auth.isAdmin() || this.auth.isCellLeader();
   }
@@ -256,7 +312,13 @@ export class EventsComponent implements OnInit {
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
-          this.snackBar.open(data.event ? 'Event updated.' : 'Event created.', 'Close', {
+          const message =
+            data.event
+              ? 'Event updated.'
+              : 'occurrences' in saved
+                ? `Recurring events generated (${saved.occurrences}).`
+                : 'Event created.';
+          this.snackBar.open(message, 'Close', {
             duration: 3500
           });
           this.refreshAll();

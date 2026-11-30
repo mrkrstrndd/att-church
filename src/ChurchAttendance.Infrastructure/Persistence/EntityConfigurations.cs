@@ -177,11 +177,13 @@ public class EventConfiguration : IEntityTypeConfiguration<Domain.Entities.Event
         builder.Property(e => e.IsMultiDay).HasColumnName("is_multi_day").HasDefaultValue(false);
         builder.Property(e => e.StartDate).HasColumnName("start_date");
         builder.Property(e => e.EndDate).HasColumnName("end_date");
+        builder.Property(e => e.RecurringEventId).HasColumnName("recurring_event_id");
         builder.Property(e => e.CreatedBy).HasColumnName("created_by");
         builder.Property(e => e.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
         builder.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
 
         builder.HasIndex(e => e.StartDate).HasDatabaseName("ix_events_start_date");
+        builder.HasIndex(e => e.RecurringEventId).HasDatabaseName("ix_events_recurring_event");
         builder.HasOne<User>()
             .WithMany()
             .HasForeignKey(e => e.CreatedBy)
@@ -198,8 +200,10 @@ public class EventDayConfiguration : IEntityTypeConfiguration<EventDay>
         builder.Property(d => d.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
         builder.Property(d => d.EventId).HasColumnName("event_id");
         builder.Property(d => d.EventDate).HasColumnName("event_date");
+        builder.Property(d => d.ServiceNumber).HasColumnName("service_number").HasDefaultValue(1);
+        builder.Property(d => d.StartTime).HasColumnName("start_time");
 
-        builder.HasIndex(d => new { d.EventId, d.EventDate }).IsUnique();
+        builder.HasIndex(d => new { d.EventId, d.EventDate, d.ServiceNumber }).IsUnique();
         builder.HasOne(d => d.Event)
             .WithMany(e => e.Days)
             .HasForeignKey(d => d.EventId)

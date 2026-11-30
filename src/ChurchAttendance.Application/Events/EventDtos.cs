@@ -1,6 +1,11 @@
 namespace ChurchAttendance.Application.Events;
 
-public record EventDayDto(Guid Id, DateOnly EventDate, int AttendanceCount);
+public record EventDayDto(
+    Guid Id,
+    DateOnly EventDate,
+    int ServiceNumber,
+    TimeOnly? StartTime,
+    int AttendanceCount);
 
 public record EventListItemDto(
     Guid Id,
@@ -10,7 +15,11 @@ public record EventListItemDto(
     DateOnly StartDate,
     DateOnly EndDate,
     int DayCount,
-    int AttendanceCount);
+    int AttendanceCount,
+    Guid? RecurringEventId,
+    bool HasSecondService,
+    TimeOnly? FirstServiceTime,
+    TimeOnly? SecondServiceTime);
 
 public record EventDto(
     Guid Id,
@@ -20,7 +29,11 @@ public record EventDto(
     DateOnly StartDate,
     DateOnly EndDate,
     IReadOnlyList<EventDayDto> Days,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    Guid? RecurringEventId,
+    bool HasSecondService,
+    TimeOnly? FirstServiceTime,
+    TimeOnly? SecondServiceTime);
 
 public record CreateEventRequest(
     string? Name,
@@ -35,6 +48,25 @@ public record UpdateEventRequest(
     bool IsMultiDay,
     DateOnly? StartDate,
     DateOnly? EndDate);
+
+public record CreateRecurringEventRequest(
+    string? Name,
+    string? Description,
+    int? DayOfWeek,
+    string? Duration,
+    string? ServiceMode,
+    string? FirstServiceTime,
+    string? SecondServiceTime);
+
+public record RecurringEventResultDto(
+    Guid RecurringEventId,
+    string Name,
+    DayOfWeek DayOfWeek,
+    DateOnly GeneratedThrough,
+    int Occurrences,
+    bool HasSecondService,
+    TimeOnly FirstServiceTime,
+    TimeOnly? SecondServiceTime);
 
 public record EventMonthDto(string Month, int EventCount);
 

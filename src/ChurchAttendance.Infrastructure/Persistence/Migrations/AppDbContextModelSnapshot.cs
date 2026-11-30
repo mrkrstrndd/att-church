@@ -152,6 +152,10 @@ namespace ChurchAttendance.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("name");
 
+                    b.Property<Guid?>("RecurringEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recurring_event_id");
+
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date")
                         .HasColumnName("start_date");
@@ -165,6 +169,9 @@ namespace ChurchAttendance.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedBy");
+
+                    b.HasIndex("RecurringEventId")
+                        .HasDatabaseName("ix_events_recurring_event");
 
                     b.HasIndex("StartDate")
                         .HasDatabaseName("ix_events_start_date");
@@ -193,9 +200,19 @@ namespace ChurchAttendance.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("event_id");
 
+                    b.Property<int>("ServiceNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("service_number");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_time");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("EventId", "EventDate")
+                    b.HasIndex("EventId", "EventDate", "ServiceNumber")
                         .IsUnique();
 
                     b.ToTable("event_days", (string)null);

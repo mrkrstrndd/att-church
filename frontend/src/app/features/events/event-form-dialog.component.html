@@ -1,4 +1,6 @@
-<h2 mat-dialog-title>{{ isEdit ? 'Edit event' : 'Create an event' }}</h2>
+<h2 mat-dialog-title>
+  {{ isEdit ? 'Edit event' : isRecurring ? 'Create recurring events' : 'Create an event' }}
+</h2>
 
 <mat-dialog-content>
   @if (error()) {
@@ -11,7 +13,7 @@
   <form [formGroup]="form" class="form" novalidate>
     <mat-form-field appearance="outline">
       <mat-label>Event name</mat-label>
-      <input matInput formControlName="name" placeholder="e.g. Sunday Service" />
+      <input matInput formControlName="name" placeholder="e.g. Sunday Church Service" />
       @if (form.controls.name.touched && form.controls.name.invalid) {
         <mat-error>Event name is required.</mat-error>
       }
@@ -22,43 +24,122 @@
       <textarea matInput formControlName="description" rows="3" placeholder="What is this gathering about?"></textarea>
     </mat-form-field>
 
-    <div class="toggle-row">
-      <div>
-        <p class="toggle-row__label">Multi-day event</p>
-        <p class="toggle-row__hint">Off records a single day. On opens a start and end date range.</p>
+    @if (!isEdit) {
+      <div class="toggle-row">
+        <div>
+          <p class="toggle-row__label">Recurring event</p>
+          <p class="toggle-row__hint">
+            Generate a service every week for the next month or year.
+          </p>
+        </div>
+        <mat-slide-toggle formControlName="isRecurring" (change)="toggleRecurring()" />
       </div>
-      <mat-slide-toggle formControlName="isMultiDay" (change)="toggleMultiDay()" />
-    </div>
+    }
 
-    @if (isMultiDay) {
-      <mat-form-field appearance="outline" class="date-field">
-        <mat-label>Event dates</mat-label>
-        <mat-date-range-input [rangePicker]="rangePicker" [formGroup]="form">
-          <input matStartDate formControlName="startDate" placeholder="Start date" />
-          <input matEndDate formControlName="endDate" placeholder="End date" />
-        </mat-date-range-input>
-        <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
-        <mat-date-range-picker #rangePicker />
-        @if (form.hasError('dateRangeRequired') && form.controls.endDate.touched) {
-          <mat-error>Both a start and end date are required.</mat-error>
-        } @else if (form.hasError('dateRangeInvalid')) {
-          <mat-error>The end date must be on or after the start date.</mat-error>
-        }
-      </mat-form-field>
-      <p class="date-hint">
-        <mat-icon>info</mat-icon>
-        One attendance sheet is created for each day in the range.
-      </p>
+    @if (isRecurring) {
+      <div class="recurring-card">
+        <div class="recurring-card__head">
+          <span class="recurring-card__icon"><mat-icon>event_repeat</mat-icon></span>
+          <div>
+            <p>Weekly rhythm</p>
+            <strong>Every {{ selectedDayLabel }}</strong>
+          </div>
+        </div>
+
+        <div class="recurring-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Repeats on</mat-label>
+            <mat-select formControlName="recurringDay">
+              @for (day of days; track day.value) {
+                <mat-option [value]="day.value">{{ day.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Generate events for</mat-label>
+            <mat-select formControlName="recurringDuration">
+              <mat-option value="month">1 month</mat-option>
+              <mat-option value="year">1 year</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="span-2">
+            <mat-label>Services</mat-label>
+            <mat-select formControlName="serviceMode" (selectionChange)="toggleServiceMode()">
+              <mat-option value="single">One service</mat-option>
+              <mat-option value="two">Two services</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ isTwoServices ? 'First service time' : 'Service time' }}</mat-label>
+            <input matInput type="time" formControlName="firstServiceTime" />
+            @if (form.hasError('firstServiceRequired') && form.controls.firstServiceTime.touched) {
+              <mat-error>Choose a service time.</mat-error>
+            }
+          </mat-form-field>
+
+          @if (isTwoServices) {
+            <mat-form-field appearance="outline">
+              <mat-label>Second service time</mat-label>
+              <input matInput type="time" formControlName="secondServiceTime" />
+              @if (form.hasError('secondServiceRequired') && form.controls.secondServiceTime.touched) {
+                <mat-error>Choose a second service time.</mat-error>
+              } @else if (form.hasError('serviceTimeInvalid') && form.controls.secondServiceTime.touched) {
+                <mat-error>The second service must start after the first.</mat-error>
+              }
+            </mat-form-field>
+          }
+        </div>
+
+        <p class="date-hint">
+          <mat-icon>info</mat-icon>
+          The first occurrence is the next {{ selectedDayLabel }}. One event is created per date, with
+          {{ isTwoServices ? 'two service attendance sheets' : 'one service attendance sheet' }}.
+        </p>
+      </div>
     } @else {
-      <mat-form-field appearance="outline" class="date-field">
-        <mat-label>Event date</mat-label>
-        <input matInput [matDatepicker]="singlePicker" formControlName="startDate" />
-        <mat-datepicker-toggle matIconSuffix [for]="singlePicker" />
-        <mat-datepicker #singlePicker />
-        @if (form.controls.startDate.touched && form.controls.startDate.invalid) {
-          <mat-error>Choose an event date.</mat-error>
-        }
-      </mat-form-field>
+      <div class="toggle-row">
+        <div>
+          <p class="toggle-row__label">Multi-day event</p>
+          <p class="toggle-row__hint">Off records a single day. On opens a start and end date range.</p>
+        </div>
+        <mat-slide-toggle formControlName="isMultiDay" (change)="toggleMultiDay()" />
+      </div>
+
+      @if (isMultiDay) {
+        <mat-form-field appearance="outline" class="date-field">
+          <mat-label>Event dates</mat-label>
+          <mat-date-range-input [rangePicker]="rangePicker" [formGroup]="form">
+            <input matStartDate formControlName="startDate" placeholder="Start date" />
+            <input matEndDate formControlName="endDate" placeholder="End date" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
+          <mat-date-range-picker #rangePicker />
+          @if (form.hasError('startDateRequired') && form.controls.startDate.touched) {
+            <mat-error>Both a start and end date are required.</mat-error>
+          } @else if (form.hasError('dateRangeRequired') && form.controls.endDate.touched) {
+            <mat-error>Both a start and end date are required.</mat-error>
+          } @else if (form.hasError('dateRangeInvalid')) {
+            <mat-error>The end date must be on or after the start date.</mat-error>
+          }
+        </mat-form-field>
+        <p class="date-hint">
+          <mat-icon>info</mat-icon>
+          One attendance sheet is created for each day in the range.
+        </p>
+      } @else {
+        <mat-form-field appearance="outline" class="date-field">
+          <mat-label>Event date</mat-label>
+          <input matInput [matDatepicker]="singlePicker" formControlName="startDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="singlePicker" />
+          <mat-datepicker #singlePicker />
+          @if (form.hasError('startDateRequired') && form.controls.startDate.touched) {
+            <mat-error>Choose an event date.</mat-error>
+          }
+        </mat-form-field>
+      }
     }
   </form>
 </mat-dialog-content>
@@ -76,7 +157,7 @@
       <mat-spinner diameter="18" />
       <span>Saving…</span>
     } @else {
-      <span>{{ isEdit ? 'Save changes' : 'Create event' }}</span>
+      <span>{{ isEdit ? 'Save changes' : isRecurring ? 'Generate events' : 'Create event' }}</span>
     }
   </button>
 </mat-dialog-actions>
