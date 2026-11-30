@@ -244,7 +244,7 @@ export class EventsComponent implements OnInit {
   }
 
   canCheckInNow(item: EventListItem): boolean {
-    return this.canCheckIn() && this.eventPhase(item) === 'today';
+    return this.canCheckIn() && this.eventPhase(item) !== 'done';
   }
 
   eventStatusLabel(item: EventListItem): string {

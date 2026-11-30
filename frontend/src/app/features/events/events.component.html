@@ -110,11 +110,9 @@
                       <mat-icon>how_to_reg</mat-icon>
                       Attendance
                     </a>
-                  } @else {
+                  } @else if (eventPhase(event) === 'done') {
                     <span
-                      class="event-status"
-                      [class.event-status--upcoming]="eventPhase(event) === 'upcoming'"
-                      [class.event-status--done]="eventPhase(event) === 'done'"
+                      class="event-status event-status--done"
                       [matTooltip]="eventStatusLabel(event)"
                       matTooltipPosition="above"
                       [attr.aria-label]="eventStatusLabel(event)"
