@@ -183,6 +183,36 @@ For Docker Compose, place `JWT_KEY`, `POSTGRES_PASSWORD`, and optionally `SEED_A
 
 TLS is expected to terminate at a reverse proxy for the Docker demo (nginx serves HTTP internally). Set `Https__Redirect=false` behind an HTTP-only proxy, or configure TLS and forwarded headers and enable redirect. Never deploy the development JWT key.
 
+#### Caddy overlay
+
+The repository includes `Caddyfile` and `docker-compose.caddy.yml`. Caddy obtains and renews a Let's Encrypt certificate automatically once the domain resolves to the public IP and ports 80/443 reach the machine.
+
+1. Point an A record (or DDNS hostname) at your public IP:
+   ```text
+   attendance.yourdomain.com → your public IP
+   ```
+2. Add the domain to `.env`:
+   ```env
+   DOMAIN=attendance.yourdomain.com
+   ```
+3. Make sure ports **80** and **443** are free on the host; the Caddy container binds both.
+4. Start the app with the overlay:
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d --build
+   ```
+5. Watch certificate issuance:
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.caddy.yml logs -f caddy
+   ```
+6. Open:
+   ```text
+   https://attendance.yourdomain.com
+   ```
+
+Caddy proxies to the internal `web:80` container; keep `8080` (API) and `5433` (PostgreSQL) closed to the internet. Ports 80/443 must be forwarded through the router to this host. If the ISP uses CGNAT, use a Cloudflare Tunnel instead. If Cloudflare proxying is enabled on the DNS record, configure a DNS challenge or temporarily disable the orange-cloud proxy while Caddy issues its certificate.
+
+The Caddy certificate and account data are stored in the `caddy-data` and `caddy-config` Docker volumes.
+
 ## Database
 
 - EF Core code-first migrations live in `src/ChurchAttendance.Infrastructure/Persistence/Migrations`.
