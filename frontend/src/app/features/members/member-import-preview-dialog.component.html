@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>Members import preview</h2>
+
+<mat-dialog-content>
+  <div class="file-summary">
+    <span class="file-summary__icon"><mat-icon>description</mat-icon></span>
+    <div>
+      <strong>{{ data.fileName }}</strong>
+      <small>{{ data.rows.length }} {{ data.rows.length === 1 ? 'row' : 'rows' }} ready</small>
+    </div>
+    <span class="valid-badge"><mat-icon>check_circle</mat-icon>Valid format</span>
+  </div>
+
+  <p class="preview-note">
+    The columns match the required format. This is a preview for now; importing into the member
+    directory will be connected in a later step.
+  </p>
+
+  @if (data.rows.length > 0) {
+    <div class="preview-table-wrap">
+      <table class="preview-table">
+        <thead>
+          <tr>
+            <th>Lastname</th>
+            <th>Firstname</th>
+            <th>Role</th>
+            <th>Leader Lastname</th>
+            <th>Leader Firstname</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of data.rows; track $index) {
+            <tr>
+              <td>{{ row.lastName || '—' }}</td>
+              <td>{{ row.firstName || '—' }}</td>
+              <td><span class="role-pill">{{ row.role || '—' }}</span></td>
+              <td>{{ row.leaderLastName || '—' }}</td>
+              <td>{{ row.leaderFirstName || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty-preview">
+      <mat-icon>table_rows</mat-icon>
+      <p>The header is valid, but there are no member rows in the file.</p>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" type="button" mat-dialog-close>Close</button>
+</mat-dialog-actions>

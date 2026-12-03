@@ -4,10 +4,21 @@
   subtitle="Every person in the church family, their roles, and the cell that cares for them."
 >
   @if (auth.isAdmin()) {
+    <button mat-stroked-button type="button" (click)="memberImportInput.click()">
+      <mat-icon>upload_file</mat-icon>
+      Import Members
+    </button>
     <button mat-flat-button color="primary" type="button" (click)="addMember()">
       <mat-icon>person_add</mat-icon>
       Add member
     </button>
+    <input
+      #memberImportInput
+      type="file"
+      accept=".xlsx,.xls"
+      class="import-input"
+      (change)="onImportFile($event)"
+    />
   }
 </app-page-header>
 

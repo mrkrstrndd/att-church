@@ -13,10 +13,16 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
+import * as XLSX from 'xlsx';
 import { PageHeaderComponent } from '../../shared/page-header.component';
 import { EmptyStateComponent } from '../../shared/empty-state.component';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component';
 import { MemberFormDialogComponent, MemberDialogData } from './member-form-dialog.component';
+import {
+  MemberImportPreviewDialogComponent,
+  MemberImportPreviewData,
+  MemberImportRow
+} from './member-import-preview-dialog.component';
 import { MemberService } from '../../core/services/member.service';
 import { CellService } from '../../core/services/cell.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -142,6 +148,81 @@ export class MembersComponent implements OnInit {
 
   addMember(): void {
     this.openDialog({ cells: this.cells() });
+  }
+
+  async onImportFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+
+    const expectedHeaders = ['lastname', 'firstname', 'role', 'leader lastname', 'leader firstname'];
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: 'array' });
+      const sheetName = workbook.SheetNames[0];
+      if (!sheetName) {
+        this.invalidImport();
+        return;
+      }
+
+      const matrix = XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[sheetName], {
+        header: 1,
+        defval: '',
+        blankrows: false,
+        raw: false
+      });
+
+      const headerRow = (matrix[0] ?? []).map((value) => String(value ?? '').trim());
+      while (headerRow.length > 0 && !headerRow[headerRow.length - 1]) {
+        headerRow.pop();
+      }
+
+      const headersMatch =
+        headerRow.length === expectedHeaders.length &&
+        expectedHeaders.every((expected, index) => headerRow[index].toLowerCase() === expected);
+
+      if (!headersMatch) {
+        this.invalidImport();
+        return;
+      }
+
+      const rows: MemberImportRow[] = matrix
+        .slice(1)
+        .map((values) => {
+          const cells = Array.from({ length: expectedHeaders.length }, (_, index) =>
+            String(values[index] ?? '').trim()
+          );
+          return {
+            lastName: cells[0],
+            firstName: cells[1],
+            role: cells[2],
+            leaderLastName: cells[3],
+            leaderFirstName: cells[4]
+          };
+        })
+        .filter((row) => Object.values(row).some((value) => value.length > 0));
+
+      const data: MemberImportPreviewData = { fileName: file.name, rows };
+      this.dialog.open(MemberImportPreviewDialogComponent, {
+        data,
+        width: '760px',
+        maxWidth: '94vw'
+      });
+    } catch {
+      this.invalidImport();
+    }
+  }
+
+  private invalidImport(): void {
+    this.snackBar.open(
+      'Invalid file. Columns must be exactly: Lastname, Firstname, Role, Leader Lastname, Leader Firstname.',
+      'Close',
+      { duration: 7000 }
+    );
   }
 
   editMember(member: Member): void {
