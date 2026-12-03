@@ -2,7 +2,7 @@
   {{ isEdit ? 'Edit event' : isRecurring ? 'Create recurring events' : 'Create an event' }}
 </h2>
 
-<mat-dialog-content class="event-dialog-content">
+<mat-dialog-content>
   @if (error()) {
     <div class="error-banner" role="alert">
       <mat-icon>error_outline</mat-icon>

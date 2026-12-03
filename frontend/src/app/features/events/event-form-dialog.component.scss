@@ -1,12 +1,9 @@
-.event-dialog-content {
-  padding-top: 30px;
-}
-
 .form {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
   min-width: min(540px, 78vw);
+  padding-top: 10px;
 }
 
 .toggle-row {
