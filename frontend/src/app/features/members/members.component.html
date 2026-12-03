@@ -57,7 +57,7 @@
               <span class="avatar">{{ initials(member) }}</span>
               <div>
                 <strong>{{ member.fullName }}</strong>
-                <small>{{ member.email }}</small>
+                <small>{{ member.email || 'No email' }}</small>
               </div>
             </div>
           </td>

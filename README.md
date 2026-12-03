@@ -9,9 +9,9 @@ Built from the supplied technical specification with **ASP.NET Core 8**, **Postg
 ## Features
 
 - **JWT authentication** with 15-minute access tokens, rotating hashed refresh tokens, "Remember me" (30 days), account lockout after five failed attempts, and forced first-login password change.
-- **Members** with multiple roles (`Member`, `VIP`, `CellLeader`, `Admin`), optional cell assignment, soft deletion, filtered/paged directory, and optional login-account creation. Creating login accounts is restricted to Admins.
+- **Members** with multiple roles (`Member`, `VIP`, `CellLeader`, `Admin`), an optional email address, optional cell assignment, soft deletion, filtered/paged directory, and optional login-account creation. Creating login accounts is restricted to Admins.
 - **Cells** with exactly one validated `CellLeader`, no member cap, an expandable table showing each cell's members, multi-level nested member views for members who also lead a cell, add/remove members, and soft deletion. Cell leaders from other cells are available in the add-member picker and move into the selected cell when added.
-- **Events** with a single-day/multi-day toggle, server-generated `event_days`, a month filter with month-grouped lists, and protected date edits when attendance already exists.
+- **Events** with a single-day/multi-day toggle, server-generated `event_days`, a month filter with month-grouped lists, and protected date edits when attendance already exists. Recurring weekly services can be generated for one month or one year, with one or two services and start/end times per service. Attendance can be opened for upcoming and current events; completed events show a status icon with a tooltip.
 - **Attendance check-in** for Admins and Cell Leaders, with idempotent check-ins, per-day tabs, search, live counts, and undo.
 - **QR check-in**: every member has a unique QR pass, available from **Members → Edit member**, with download/print and rotation. Attendance pages include a camera QR scanner plus image-upload fallback.
 - **QR attendance station**: a dedicated full-screen scanner at `/qr-attendance`, opened from the QR icon on the login page. Admins sign in and choose an event day first; the page shows the live camera on the left and a running list of successfully scanned attendees on the right. It uses Nimiq `qr-scanner`'s scan-region and code-outline overlays, with a flashlight toggle on supported devices.
@@ -183,6 +183,36 @@ For Docker Compose, place `JWT_KEY`, `POSTGRES_PASSWORD`, and optionally `SEED_A
 
 TLS is expected to terminate at a reverse proxy for the Docker demo (nginx serves HTTP internally). Set `Https__Redirect=false` behind an HTTP-only proxy, or configure TLS and forwarded headers and enable redirect. Never deploy the development JWT key.
 
+#### Caddy overlay
+
+The repository includes `Caddyfile` and `docker-compose.caddy.yml`. Caddy obtains and renews a Let's Encrypt certificate automatically once the domain resolves to the public IP and ports 80/443 reach the machine.
+
+1. Point an A record (or DDNS hostname) at your public IP:
+   ```text
+   attendance.yourdomain.com → your public IP
+   ```
+2. Add the domain to `.env`:
+   ```env
+   DOMAIN=attendance.yourdomain.com
+   ```
+3. Make sure ports **80** and **443** are free on the host; the Caddy container binds both.
+4. Start the app with the overlay:
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d --build
+   ```
+5. Watch certificate issuance:
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.caddy.yml logs -f caddy
+   ```
+6. Open:
+   ```text
+   https://attendance.yourdomain.com
+   ```
+
+Caddy proxies to the internal `web:80` container; keep `8080` (API) and `5433` (PostgreSQL) closed to the internet. Ports 80/443 must be forwarded through the router to this host. If the ISP uses CGNAT, use a Cloudflare Tunnel instead. If Cloudflare proxying is enabled on the DNS record, configure a DNS challenge or temporarily disable the orange-cloud proxy while Caddy issues its certificate.
+
+The Caddy certificate and account data are stored in the `caddy-data` and `caddy-config` Docker volumes.
+
 ## Database
 
 - EF Core code-first migrations live in `src/ChurchAttendance.Infrastructure/Persistence/Migrations`.
@@ -204,7 +234,7 @@ All routes are under `/api`. Errors use RFC 7807 `ProblemDetails`. Lists default
 | Auth | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/change-password`, `GET /auth/me` |
 | Members | `GET /members`, `GET /members/{id}`, `POST /members`, `PUT /members/{id}`, `DELETE /members/{id}`, `GET /members/{id}/qr-code`, `POST /members/{id}/qr-code/rotate`, `GET /members/vip-lookup?lastName=`, `GET /members/inviter-options?search=` |
 | Cells | `GET /cells`, `GET /cells/{id}`, `GET /cells/{id}/candidates`, `POST /cells`, `PUT /cells/{id}`, `DELETE /cells/{id}`, `POST /cells/{id}/members`, `DELETE /cells/{id}/members/{memberId}` |
-| Events | `GET /events` (`from`, `to`, or `month=YYYY-MM`), `GET /events/months`, `GET /events/{id}`, `POST /events`, `PUT /events/{id}`, `DELETE /events/{id}?force=true` |
+| Events | `GET /events` (`from`, `to`, or `month=YYYY-MM`), `GET /events/months`, `GET /events/{id}`, `POST /events`, `POST /events/recurring`, `PUT /events/{id}`, `POST /events/{id}/disable-second-service`, `DELETE /events/{id}?force=true` |
 | Attendance | `GET/POST /events/{eventId}/days/{dayId}/attendance`, `POST .../attendance/scan`, `POST .../attendance/vip`, `DELETE .../attendance/{memberId}` |
 | VIP | `GET /vip/report` |
 | Dashboard | `/dashboard/kpis`, `/dashboard/weekly-trend`, `/dashboard/attendance-by-cell`, `/dashboard/monthly-comparison`, `/dashboard/recent-events` |
@@ -263,6 +293,9 @@ The specification left several decisions open. This implementation uses:
 - **Leader membership:** cell leadership and cell membership are independent. Creating/updating a cell no longer automatically adds the leader to that cell; a CellLeader may belong to another leader's cell or be explicitly added to their own. The add-member picker includes CellLeaders from other cells, excludes the current cell's leader, and blocks adding that leader through the API.
 - **Nested leader view:** when a CellLeader is also a member of another cell, clicking their name in the expanded cell list shows the members of the cell they lead. This repeats recursively for any nested member who also leads a cell, with cycle protection.
 - **Attendance:** manual check-in or QR scan by Admins and Cell Leaders. A Cell Leader can only see/check in members of the cell they lead.
+- **Event attendance window:** upcoming and current events show **Attendance**. Completed events show a completed status icon with an explanatory tooltip.
+- **Recurring events:** choose a weekday, generate for one month or one year, then choose one service or two services with a start and end time for each. Each occurrence becomes one event with one or two service attendance sheets. Generated occurrences can be deleted individually; a two-service occurrence can have its second service disabled until attendance exists on that service.
+- **Member email:** email is optional. When supplied it must be valid and unique; members without email display as **No email** throughout the directory, cells, attendance, and reports.
 - **Member QR passes:** one stable opaque token per member; only Admins can view or rotate a member’s QR code.
 - **Dashboard scope:** Admins see all data; Cell Leaders see aggregate data scoped to their own cell. Events-this-month counts remain church-wide.
 - **Dashboard item (e):** implemented as a **Recent events** widget.
@@ -289,7 +322,7 @@ The specification left several decisions open. This implementation uses:
 dotnet test ChurchAttendance.sln
 ```
 
-Covered: forced password change, login, member creation, Admin-only login creation, VIP exclusivity and cell restrictions, VIP last-name lookup/inviter/check-in, VIP promotion, QR generation/scan/rotation, event/day generation, month filtering, attendance check-in, dashboard KPIs/monthly endpoint, event date protection, cell leader validation, cell member candidate rules, login lockout, refresh rotation/reuse, and BCrypt verification.
+Covered: forced password change, login, member creation, optional-email members, Admin-only login creation, VIP exclusivity and cell restrictions, VIP last-name lookup/inviter/check-in, VIP promotion, QR generation/scan/rotation, event/day generation, recurring event generation with service time ranges, recurring second-service disabling, month filtering, attendance check-in, dashboard KPIs/monthly endpoint, event date protection, cell leader validation, cell member candidate rules, login lockout, refresh rotation/reuse, and BCrypt verification.
 
 ### Frontend
 
@@ -317,6 +350,10 @@ Covered: token storage for Remember me, refresh rotation, login form validation,
 | VIP check-in | VIP tracking |
 |---|---|
 | ![VIP check-in](docs/screenshots/vip-checkin.png) | ![VIP tracking](docs/screenshots/vip.png) |
+
+| Events | Recurring service attendance |
+|---|---|
+| ![Events](docs/screenshots/events.png) | ![Recurring service attendance](docs/screenshots/attendance-recurring.png) |
 
 ## Notes on the reference specification
 

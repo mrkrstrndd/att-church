@@ -134,6 +134,40 @@ th.mat-mdc-header-cell {
   white-space: nowrap;
 }
 
+.event-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.recurring-chip {
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(232, 117, 26, 0.1);
+  color: var(--church-orange-deep);
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.service-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  margin-top: 0.15rem;
+  color: var(--church-gold-dark);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.service-summary mat-icon {
+  font-size: 0.8rem;
+  height: 0.8rem;
+  width: 0.8rem;
+}
+
 .date-label {
   color: var(--church-ink);
   font-size: 0.76rem;
@@ -190,6 +224,32 @@ th.mat-mdc-header-cell {
   width: 1rem;
   height: 1rem;
   font-size: 1rem;
+}
+
+.event-status {
+  display: inline-grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-right: 0.3rem;
+  border-radius: 0.55rem;
+  cursor: help;
+  place-items: center;
+}
+
+.event-status mat-icon {
+  font-size: 1.15rem;
+  height: 1.15rem;
+  width: 1.15rem;
+}
+
+.event-status--upcoming {
+  background: rgba(232, 117, 26, 0.1);
+  color: var(--church-orange-deep);
+}
+
+.event-status--done {
+  background: rgba(78, 44, 24, 0.06);
+  color: var(--church-muted);
 }
 
 .danger {

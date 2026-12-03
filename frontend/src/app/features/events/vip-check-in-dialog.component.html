@@ -52,7 +52,7 @@
               <span class="avatar">{{ initials(match) }}</span>
               <span class="match__copy">
                 <strong>{{ match.fullName }}</strong>
-                <small>{{ match.email }}{{ match.phoneNo ? ' · ' + match.phoneNo : '' }}</small>
+                <small>{{ match.email || 'No email' }}{{ match.phoneNo ? ' · ' + match.phoneNo : '' }}</small>
               </span>
               <mat-icon>chevron_right</mat-icon>
             </button>
@@ -70,7 +70,7 @@
         <div class="selected-vip__copy">
           <strong>{{ existing.fullName }}</strong>
           <small>
-            Existing VIP · {{ existing.email }}
+            Existing VIP · {{ existing.email || 'No email' }}
             @if (existing.invitedByName) {
               · Invited by {{ existing.invitedByName }}
             }

@@ -3,7 +3,7 @@ import { Role } from './auth.model';
 export interface CellMember {
   id: string;
   fullName: string;
-  email: string;
+  email: string | null;
   phoneNo: string | null;
   roles: Role[];
   isLeader: boolean;
@@ -12,7 +12,7 @@ export interface CellMember {
 export interface CellCandidate {
   id: string;
   fullName: string;
-  email: string;
+  email: string | null;
   phoneNo: string | null;
   cellName: string | null;
   roles: Role[];

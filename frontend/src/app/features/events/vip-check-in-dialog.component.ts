@@ -127,7 +127,7 @@ export class VipCheckInDialogComponent implements OnInit {
     this.createNew.set(false);
     this.form.controls.lastName.setValue(vip.lastName, { emitEvent: false });
     this.form.controls.firstName.setValue(vip.firstName, { emitEvent: false });
-    this.form.controls.email.setValue(vip.email, { emitEvent: false });
+    this.form.controls.email.setValue(vip.email ?? '', { emitEvent: false });
     this.form.controls.phoneNo.setValue(vip.phoneNo ?? '', { emitEvent: false });
     this.form.controls.firstName.disable({ emitEvent: false });
     this.form.controls.email.disable({ emitEvent: false });

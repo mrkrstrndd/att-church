@@ -21,7 +21,7 @@ import { EventService } from '../../core/services/event.service';
 import { AttendanceService } from '../../core/services/attendance.service';
 import { AuthService } from '../../core/services/auth.service';
 import { AttendanceDay, AttendanceMember, VipCheckInResult } from '../../core/models/attendance.model';
-import { ChurchEvent } from '../../core/models/event.model';
+import { ChurchEvent, EventDay } from '../../core/models/event.model';
 import { apiErrorMessage, formatDate, formatDateTime } from '../../core/utils';
 
 @Component({
@@ -297,6 +297,32 @@ export class AttendanceComponent implements OnInit {
       month: 'short',
       day: 'numeric'
     }).format(new Date(`${date}T00:00:00`));
+  }
+
+  serviceDayLabel(eventDay: EventDay): string {
+    const start = this.timeLabel(eventDay.startTime);
+    const end = this.timeLabel(eventDay.endTime);
+    if (!start) {
+      return '';
+    }
+    const range = end ? `${start} – ${end}` : start;
+    if (this.event()?.hasSecondService) {
+      return `${eventDay.serviceNumber === 2 ? 'Afternoon' : 'Morning'} · ${range}`;
+    }
+    return range;
+  }
+
+  private timeLabel(value: string | null): string {
+    if (!value) {
+      return '';
+    }
+    const [hour, minute] = value.split(':').map(Number);
+    if (Number.isNaN(hour) || Number.isNaN(minute)) {
+      return value;
+    }
+    return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(
+      new Date(2000, 0, 1, hour, minute)
+    );
   }
 
   dateRange(): string {

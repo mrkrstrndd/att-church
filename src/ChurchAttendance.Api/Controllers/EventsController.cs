@@ -52,6 +52,22 @@ public class EventsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
+    [HttpPost("recurring")]
+    [Authorize(Roles = RoleNames.Admin)]
+    [ProducesResponseType(typeof(RecurringEventResultDto), StatusCodes.Status201Created)]
+    public async Task<ActionResult<RecurringEventResultDto>> CreateRecurring(
+        CreateRecurringEventRequest request, CancellationToken ct)
+    {
+        var created = await _events.CreateRecurringAsync(request, User.ToActor(), ct);
+        return StatusCode(StatusCodes.Status201Created, created);
+    }
+
+    [HttpPost("{id:guid}/disable-second-service")]
+    [Authorize(Roles = RoleNames.Admin)]
+    [ProducesResponseType(typeof(EventDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<EventDto>> DisableSecondService(Guid id, CancellationToken ct) =>
+        Ok(await _events.DisableSecondServiceAsync(id, ct));
+
     [HttpPut("{id:guid}")]
     [Authorize(Roles = RoleNames.Admin)]
     [ProducesResponseType(typeof(EventDto), StatusCodes.Status200OK)]

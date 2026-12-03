@@ -28,7 +28,10 @@ public class CreateMemberRequestValidator : AbstractValidator<CreateMemberReques
     {
         RuleFor(x => x.LastName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100);
-        RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(255);
+        RuleFor(x => x.Email)
+            .EmailAddress()
+            .MaximumLength(255)
+            .When(x => !string.IsNullOrWhiteSpace(x.Email));
         RuleFor(x => x.PhoneNo)
             .Matches(@"^\+?[0-9\s\-]{7,20}$")
             .When(x => !string.IsNullOrWhiteSpace(x.PhoneNo))
@@ -64,7 +67,10 @@ public class UpdateMemberRequestValidator : AbstractValidator<UpdateMemberReques
     {
         RuleFor(x => x.LastName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100);
-        RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(255);
+        RuleFor(x => x.Email)
+            .EmailAddress()
+            .MaximumLength(255)
+            .When(x => !string.IsNullOrWhiteSpace(x.Email));
         RuleFor(x => x.PhoneNo)
             .Matches(@"^\+?[0-9\s\-]{7,20}$")
             .When(x => !string.IsNullOrWhiteSpace(x.PhoneNo))

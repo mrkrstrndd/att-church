@@ -3,7 +3,7 @@ namespace ChurchAttendance.Application.Cells;
 public record CellMemberDto(
     Guid Id,
     string FullName,
-    string Email,
+    string? Email,
     string? PhoneNo,
     IReadOnlyList<string> Roles,
     bool IsLeader);
@@ -11,7 +11,7 @@ public record CellMemberDto(
 public record CellCandidateDto(
     Guid Id,
     string FullName,
-    string Email,
+    string? Email,
     string? PhoneNo,
     string? CellName,
     IReadOnlyList<string> Roles);

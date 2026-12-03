@@ -384,5 +384,5 @@ public class AttendanceService
 
     private static bool Matches(AttendanceMemberDto member, string term) =>
         member.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-        member.Email.Contains(term, StringComparison.OrdinalIgnoreCase);
+        (member.Email != null && member.Email.Contains(term, StringComparison.OrdinalIgnoreCase));
 }

@@ -163,8 +163,103 @@ export class EventsComponent implements OnInit {
       : formatDate(item.startDate);
   }
 
+  timeLabel(value: string | null): string {
+    if (!value) {
+      return '';
+    }
+    const [hour, minute] = value.split(':').map(Number);
+    if (Number.isNaN(hour) || Number.isNaN(minute)) {
+      return value;
+    }
+    const date = new Date(2000, 0, 1, hour, minute);
+    return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(date);
+  }
+
+  serviceSummary(item: EventListItem): string {
+    const first = this.timeRange(item.firstServiceStartTime, item.firstServiceEndTime);
+    const second = this.timeRange(item.secondServiceStartTime, item.secondServiceEndTime);
+    if (first && second) {
+      return `${first} & ${second}`;
+    }
+    return first;
+  }
+
+  serviceCountLabel(item: EventListItem): string {
+    if (item.hasSecondService) {
+      return '2 services';
+    }
+    return item.firstServiceStartTime ? '1 service' : `${item.dayCount} ${item.dayCount === 1 ? 'day' : 'days'}`;
+  }
+
+  private timeRange(start: string | null, end: string | null): string {
+    const startLabel = this.timeLabel(start);
+    const endLabel = this.timeLabel(end);
+    if (startLabel && endLabel) {
+      return `${startLabel} – ${endLabel}`;
+    }
+    return startLabel;
+  }
+
+  disableSecondService(item: EventListItem): void {
+    const data: ConfirmDialogData = {
+      title: 'Disable the second service?',
+      message: `The second service on ${this.dateLabel(item)} and its attendance sheet will be removed. The first service will remain.`,
+      confirmLabel: 'Disable second service',
+      destructive: true
+    };
+
+    this.dialog
+      .open(ConfirmDialogComponent, { data, width: '440px', maxWidth: '92vw' })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.eventsApi.disableSecondService(item.id).subscribe({
+          next: () => {
+            this.snackBar.open('The second service was disabled.', 'Close', { duration: 3500 });
+            this.refreshAll();
+          },
+          error: (error: unknown) =>
+            this.snackBar.open(apiErrorMessage(error, 'Could not disable the second service.'), 'Close', {
+              duration: 5000
+            })
+        });
+      });
+  }
+
   canCheckIn(): boolean {
     return this.auth.isAdmin() || this.auth.isCellLeader();
+  }
+
+  eventPhase(item: EventListItem): 'today' | 'upcoming' | 'done' {
+    const today = this.localDateKey();
+    if (today < item.startDate) {
+      return 'upcoming';
+    }
+    if (today > item.endDate) {
+      return 'done';
+    }
+    return 'today';
+  }
+
+  canCheckInNow(item: EventListItem): boolean {
+    return this.canCheckIn() && this.eventPhase(item) !== 'done';
+  }
+
+  eventStatusLabel(item: EventListItem): string {
+    return this.eventPhase(item) === 'upcoming' ? 'This event is upcoming.' : 'This event is already done.';
+  }
+
+  eventStatusIcon(item: EventListItem): string {
+    return this.eventPhase(item) === 'upcoming' ? 'schedule' : 'event_available';
+  }
+
+  private localDateKey(date = new Date()): string {
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, '0');
+    const day = `${date.getDate()}`.padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   private confirmForceDelete(item: EventListItem, message: string): void {
@@ -226,7 +321,13 @@ export class EventsComponent implements OnInit {
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
-          this.snackBar.open(data.event ? 'Event updated.' : 'Event created.', 'Close', {
+          const message =
+            data.event
+              ? 'Event updated.'
+              : 'occurrences' in saved
+                ? `Recurring events generated (${saved.occurrences}).`
+                : 'Event created.';
+          this.snackBar.open(message, 'Close', {
             duration: 3500
           });
           this.refreshAll();

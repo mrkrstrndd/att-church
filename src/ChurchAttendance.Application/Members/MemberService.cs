@@ -49,7 +49,7 @@ public class MemberService
             members = members.Where(m =>
                 m.FirstName.ToLower().Contains(search) ||
                 m.LastName.ToLower().Contains(search) ||
-                m.Email.ToLower().Contains(search) ||
+                (m.Email != null && m.Email.ToLower().Contains(search)) ||
                 (m.PhoneNo != null && m.PhoneNo.Contains(search)));
         }
 
@@ -126,7 +126,7 @@ public class MemberService
             members = members.Where(m =>
                 m.FirstName.ToLower().Contains(term) ||
                 m.LastName.ToLower().Contains(term) ||
-                m.Email.ToLower().Contains(term));
+                (m.Email != null && m.Email.ToLower().Contains(term)));
         }
 
         var results = await members
@@ -171,7 +171,7 @@ public class MemberService
             throw new ForbiddenException("Only administrators can create member login accounts.");
 
         var email = NormalizeEmail(request.Email);
-        if (await _db.Members.AnyAsync(m => m.Email == email, ct))
+        if (email is not null && await _db.Members.AnyAsync(m => m.Email == email, ct))
             throw new ConflictException("A member with that email already exists.");
 
         var roleNames = NormalizeRoles(request.Roles);
@@ -228,7 +228,7 @@ public class MemberService
                      ?? throw new NotFoundException("Member not found.");
 
         var email = NormalizeEmail(request.Email);
-        if (await _db.Members.AnyAsync(m => m.Email == email && m.Id != id, ct))
+        if (email is not null && await _db.Members.AnyAsync(m => m.Email == email && m.Id != id, ct))
             throw new ConflictException("A member with that email already exists.");
 
         var roleNames = NormalizeRoles(request.Roles);
@@ -363,7 +363,8 @@ public class MemberService
     private static string? NormalizeRole(string? role) =>
         RoleNames.All.FirstOrDefault(r => string.Equals(r, role?.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    private static string NormalizeEmail(string? email) => (email ?? string.Empty).Trim().ToLowerInvariant();
+    private static string? NormalizeEmail(string? email) =>
+        string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToLowerInvariant();
     private static string NormalizeUsername(string? username) => (username ?? string.Empty).Trim().ToLowerInvariant();
     private static string Clean(string? value) => (value ?? string.Empty).Trim();
     private static string? CleanOptional(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

@@ -98,6 +98,43 @@ public class MemberServiceTests
     }
 
     [Fact]
+    public async Task CreateAsync_AllowsMemberWithoutEmail()
+    {
+        await using var db = TestDb.Create();
+        var service = CreateService(db);
+
+        var member = await service.CreateAsync(
+            new CreateMemberRequest(
+                "NoEmail",
+                "Person",
+                null,
+                "09171234567",
+                new[] { RoleNames.Member },
+                null,
+                null),
+            TestDb.AdminActor());
+
+        Assert.Null(member.Email);
+        Assert.Equal("09171234567", member.PhoneNo);
+    }
+
+    [Fact]
+    public async Task CreateAsync_AllowsMultipleMembersWithoutEmail()
+    {
+        await using var db = TestDb.Create();
+        var service = CreateService(db);
+
+        await service.CreateAsync(
+            new CreateMemberRequest("One", "NoEmail", null, null, new[] { RoleNames.Member }, null, null),
+            TestDb.AdminActor());
+        var second = await service.CreateAsync(
+            new CreateMemberRequest("Two", "NoEmail", "", null, new[] { RoleNames.Member }, null, null),
+            TestDb.AdminActor());
+
+        Assert.Null(second.Email);
+    }
+
+    [Fact]
     public async Task LookupVipsByLastNameAsync_ReturnsOnlyActiveVipPrefixMatches()
     {
         await using var db = TestDb.Create();

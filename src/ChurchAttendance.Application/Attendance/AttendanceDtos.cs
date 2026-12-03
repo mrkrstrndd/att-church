@@ -3,7 +3,7 @@ namespace ChurchAttendance.Application.Attendance;
 public record AttendanceMemberDto(
     Guid Id,
     string FullName,
-    string Email,
+    string? Email,
     string? CellName,
     IReadOnlyList<string> Roles,
     DateTimeOffset? CheckedInAt);

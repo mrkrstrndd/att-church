@@ -1,6 +1,12 @@
 namespace ChurchAttendance.Application.Events;
 
-public record EventDayDto(Guid Id, DateOnly EventDate, int AttendanceCount);
+public record EventDayDto(
+    Guid Id,
+    DateOnly EventDate,
+    int ServiceNumber,
+    TimeOnly? StartTime,
+    TimeOnly? EndTime,
+    int AttendanceCount);
 
 public record EventListItemDto(
     Guid Id,
@@ -10,7 +16,13 @@ public record EventListItemDto(
     DateOnly StartDate,
     DateOnly EndDate,
     int DayCount,
-    int AttendanceCount);
+    int AttendanceCount,
+    Guid? RecurringEventId,
+    bool HasSecondService,
+    TimeOnly? FirstServiceStartTime,
+    TimeOnly? FirstServiceEndTime,
+    TimeOnly? SecondServiceStartTime,
+    TimeOnly? SecondServiceEndTime);
 
 public record EventDto(
     Guid Id,
@@ -20,7 +32,13 @@ public record EventDto(
     DateOnly StartDate,
     DateOnly EndDate,
     IReadOnlyList<EventDayDto> Days,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    Guid? RecurringEventId,
+    bool HasSecondService,
+    TimeOnly? FirstServiceStartTime,
+    TimeOnly? FirstServiceEndTime,
+    TimeOnly? SecondServiceStartTime,
+    TimeOnly? SecondServiceEndTime);
 
 public record CreateEventRequest(
     string? Name,
@@ -35,6 +53,29 @@ public record UpdateEventRequest(
     bool IsMultiDay,
     DateOnly? StartDate,
     DateOnly? EndDate);
+
+public record CreateRecurringEventRequest(
+    string? Name,
+    string? Description,
+    int? DayOfWeek,
+    string? Duration,
+    string? ServiceMode,
+    string? FirstServiceStartTime,
+    string? FirstServiceEndTime,
+    string? SecondServiceStartTime,
+    string? SecondServiceEndTime);
+
+public record RecurringEventResultDto(
+    Guid RecurringEventId,
+    string Name,
+    DayOfWeek DayOfWeek,
+    DateOnly GeneratedThrough,
+    int Occurrences,
+    bool HasSecondService,
+    TimeOnly FirstServiceStartTime,
+    TimeOnly FirstServiceEndTime,
+    TimeOnly? SecondServiceStartTime,
+    TimeOnly? SecondServiceEndTime);
 
 public record EventMonthDto(string Month, int EventCount);
 

@@ -31,7 +31,7 @@
               <div class="option__copy">
                 <strong>{{ member.fullName }}</strong>
                 <small>
-                  {{ member.email }}{{ member.cellName ? ' · ' + member.cellName : ' · Unassigned' }}
+                  {{ member.email || 'No email' }}{{ member.cellName ? ' · ' + member.cellName : ' · Unassigned' }}
                   · {{ roleSummary(member) }}
                 </small>
               </div>

@@ -12,7 +12,7 @@
     [title]="current.name"
     [subtitle]="dateRange() + (current.description ? ' · ' + current.description : '')"
   >
-    @if (auth.isAdmin()) {
+    @if (auth.isAdmin() && !current.recurringEventId) {
       <button mat-stroked-button type="button" (click)="editEvent()">
         <mat-icon>edit</mat-icon>
         Edit event
@@ -47,7 +47,12 @@
             (click)="selectDay(eventDay.id)"
           >
             <span>{{ dayLabel(eventDay.eventDate) }}</span>
-            <small>{{ eventDay.attendanceCount }} checked in</small>
+            <small>
+              @if (serviceDayLabel(eventDay); as service) {
+                {{ service }} ·
+              }
+              {{ eventDay.attendanceCount }} checked in
+            </small>
           </button>
         }
       </div>
@@ -122,7 +127,7 @@
                 <span class="avatar">{{ memberInitials(member) }}</span>
                 <span class="person-row__copy">
                   <strong>{{ member.fullName }}</strong>
-                  <small>{{ member.cellName || 'Unassigned' }} · {{ member.email }}</small>
+                  <small>{{ member.cellName || 'Unassigned' }} · {{ member.email || 'No email' }}</small>
                 </span>
                 <span class="chips">
                   @for (role of member.roles; track role) {

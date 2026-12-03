@@ -5,7 +5,7 @@ public record MemberDto(
     string LastName,
     string FirstName,
     string FullName,
-    string Email,
+    string? Email,
     string? PhoneNo,
     Guid? CellId,
     string? CellName,
@@ -23,7 +23,7 @@ public record VipLookupDto(
     string FirstName,
     string LastName,
     string FullName,
-    string Email,
+    string? Email,
     string? PhoneNo,
     string? InvitedByName);
 
