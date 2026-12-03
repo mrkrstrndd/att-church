@@ -37,9 +37,16 @@ services:
       Seed__AdminUsername: admin
       Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-ChangeMe#123!}
       Seed__AdminEmail: admin@church.local
-      Cors__AllowedOrigins__0: http://localhost:8088
+      Cors__AllowedOrigins__0: https://attendance.phaseandspace.io
     ports:
       - "8080:8080"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.church-api.rule=Host(`attendance.phaseandspace.io`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.church-api.entrypoints=websecure"
+      - "traefik.http.routers.church-api.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.church-api.service=church-api"
+      - "traefik.http.services.church-api.loadbalancer.server.url=http://127.0.0.1:8080"
 
   web:
     build:
@@ -50,6 +57,17 @@ services:
       - api
     ports:
       - "8088:80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.church-web.rule=Host(`attendance.phaseandspace.io`)"
+      - "traefik.http.routers.church-web.entrypoints=websecure"
+      - "traefik.http.routers.church-web.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.church-web.service=church-web"
+      - "traefik.http.services.church-web.loadbalancer.server.url=http://127.0.0.1:8088"
+      - "traefik.http.routers.church-web-http.rule=Host(`attendance.phaseandspace.io`)"
+      - "traefik.http.routers.church-web-http.entrypoints=web"
+      - "traefik.http.routers.church-web-http.middlewares=church-redirect-https"
+      - "traefik.http.middlewares.church-redirect-https.redirectscheme.scheme=https"
 
 volumes:
   postgres-data:
