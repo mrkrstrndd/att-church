@@ -19,6 +19,7 @@ import { EmptyStateComponent } from '../../shared/empty-state.component';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component';
 import { MemberFormDialogComponent, MemberDialogData } from './member-form-dialog.component';
 import { MemberImportPreviewDialogComponent } from './member-import-preview-dialog.component';
+import { buildMemberForest, MemberImportRow } from './member-import.utils';
 import { MemberService } from '../../core/services/member.service';
 import { CellService } from '../../core/services/cell.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -223,8 +224,22 @@ export class MembersComponent implements OnInit {
         return;
       }
 
+      const rows: MemberImportRow[] = matrix
+        .slice(1)
+        .map((values) => ({
+          lastname: String(values[0] ?? '').trim(),
+          firstname: String(values[1] ?? '').trim(),
+          role: String(values[2] ?? '').trim(),
+          leaderLastname: String(values[3] ?? '').trim(),
+          leaderFirstname: String(values[4] ?? '').trim()
+        }))
+        .filter((row) =>
+          Object.values(row).some((value) => value.length > 0)
+        );
+
       this.dialog.open(MemberImportPreviewDialogComponent, {
-        width: '560px',
+        data: { groups: buildMemberForest(rows) },
+        width: '720px',
         maxWidth: '94vw'
       });
     } catch {

@@ -1,6 +1,23 @@
 <h2 mat-dialog-title>Import Members</h2>
 
-<mat-dialog-content class="empty-import-content"></mat-dialog-content>
+<mat-dialog-content>
+  <p class="import-summary">
+    Members are grouped under their leaders. Leaders who also report to another leader appear inside
+    that leader’s group with their own group below.
+  </p>
+
+  @if (data.groups.length > 0) {
+    <div class="leader-tree">
+      @for (group of data.groups; track $index) {
+        <app-member-import-tree [node]="group" />
+      }
+    </div>
+  } @else {
+    <div class="empty-tree">
+      <p>No member rows were found in this file.</p>
+    </div>
+  }
+</mat-dialog-content>
 
 <mat-dialog-actions align="end">
   <button mat-flat-button color="primary" type="button" mat-dialog-close>Close</button>

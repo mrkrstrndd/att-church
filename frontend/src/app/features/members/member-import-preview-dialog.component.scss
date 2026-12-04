@@ -1,4 +1,28 @@
-.empty-import-content {
-  min-height: 0;
-  padding-top: 0;
+.import-summary {
+  margin: 0 0 0.8rem;
+  color: var(--church-muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.leader-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 55vh;
+  overflow: auto;
+  padding-right: 0.2rem;
+}
+
+.empty-tree {
+  padding: 1.2rem;
+  border: 1px dashed rgba(78, 44, 24, 0.16);
+  border-radius: 0.7rem;
+  color: var(--church-muted);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.empty-tree p {
+  margin: 0;
 }
