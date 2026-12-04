@@ -18,11 +18,7 @@ import { PageHeaderComponent } from '../../shared/page-header.component';
 import { EmptyStateComponent } from '../../shared/empty-state.component';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component';
 import { MemberFormDialogComponent, MemberDialogData } from './member-form-dialog.component';
-import {
-  MemberImportPreviewDialogComponent,
-  MemberImportPreviewData,
-  MemberImportRow
-} from './member-import-preview-dialog.component';
+import { MemberImportPreviewDialogComponent } from './member-import-preview-dialog.component';
 import { MemberService } from '../../core/services/member.service';
 import { CellService } from '../../core/services/cell.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -65,6 +61,7 @@ export class MembersComponent implements OnInit {
   readonly members = signal<Member[]>([]);
   readonly cells = signal<CellListItem[]>([]);
   readonly loading = signal(true);
+  readonly importDragging = signal(false);
   readonly total = signal(0);
   readonly pageIndex = signal(0);
   readonly pageSize = signal(20);
@@ -152,9 +149,45 @@ export class MembersComponent implements OnInit {
 
   async onImportFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+    const files = input.files ? Array.from(input.files) : [];
     input.value = '';
-    if (!file) {
+    await this.readImportFile(files);
+  }
+
+  onImportDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
+    this.importDragging.set(true);
+  }
+
+  onImportDragLeave(event: DragEvent): void {
+    const target = event.currentTarget as HTMLElement | null;
+    const related = event.relatedTarget as Node | null;
+    if (!target || !related || !target.contains(related)) {
+      this.importDragging.set(false);
+    }
+  }
+
+  onImportDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.importDragging.set(false);
+    const files = event.dataTransfer?.files ? Array.from(event.dataTransfer.files) : [];
+    void this.readImportFile(files);
+  }
+
+  private async readImportFile(files: File[] | null | undefined): Promise<void> {
+    if (!files || files.length !== 1) {
+      this.snackBar.open('Choose exactly one Excel spreadsheet file.', 'Close', { duration: 5000 });
+      return;
+    }
+
+    const file = files[0];
+    if (!/\.(xlsx|xls)$/i.test(file.name)) {
+      this.snackBar.open('Only .xlsx or .xls spreadsheet files are accepted.', 'Close', {
+        duration: 5000
+      });
       return;
     }
 
@@ -190,26 +223,8 @@ export class MembersComponent implements OnInit {
         return;
       }
 
-      const rows: MemberImportRow[] = matrix
-        .slice(1)
-        .map((values) => {
-          const cells = Array.from({ length: expectedHeaders.length }, (_, index) =>
-            String(values[index] ?? '').trim()
-          );
-          return {
-            lastName: cells[0],
-            firstName: cells[1],
-            role: cells[2],
-            leaderLastName: cells[3],
-            leaderFirstName: cells[4]
-          };
-        })
-        .filter((row) => Object.values(row).some((value) => value.length > 0));
-
-      const data: MemberImportPreviewData = { fileName: file.name, rows };
       this.dialog.open(MemberImportPreviewDialogComponent, {
-        data,
-        width: '760px',
+        width: '560px',
         maxWidth: '94vw'
       });
     } catch {
@@ -219,7 +234,7 @@ export class MembersComponent implements OnInit {
 
   private invalidImport(): void {
     this.snackBar.open(
-      'Invalid file. Columns must be exactly: Lastname, Firstname, Role, Leader Lastname, Leader Firstname.',
+      'Invalid file. A1:E1 must contain: Lastname, Firstname, Role, Leader Lastname, Leader Firstname.',
       'Close',
       { duration: 7000 }
     );

@@ -9,7 +9,7 @@ Built from the supplied technical specification with **ASP.NET Core 8**, **Postg
 ## Features
 
 - **JWT authentication** with 15-minute access tokens, rotating hashed refresh tokens, "Remember me" (30 days), account lockout after five failed attempts, and forced first-login password change.
-- **Members** with multiple roles (`Member`, `VIP`, `CellLeader`, `Admin`), an optional email address, optional cell assignment, soft deletion, filtered/paged directory, optional login-account creation, and an Excel import preview. Creating login accounts is restricted to Admins.
+- **Members** with multiple roles (`Member`, `VIP`, `CellLeader`, `Admin`), an optional email address, optional cell assignment, soft deletion, filtered/paged directory, optional login-account creation, and Excel import validation. Creating login accounts is restricted to Admins.
 - **Cells** with exactly one validated `CellLeader`, no member cap, an expandable table showing each cell's members, multi-level nested member views for members who also lead a cell, add/remove members, and soft deletion. Cell leaders from other cells are available in the add-member picker and move into the selected cell when added.
 - **Events** with a single-day/multi-day toggle, server-generated `event_days`, a month filter with month-grouped lists, and protected date edits when attendance already exists. Recurring weekly services can be generated for one month or one year, with one or two services and start/end times per service. Attendance can be opened for upcoming and current events; completed events show a status icon with a tooltip.
 - **Attendance check-in** for Admins and Cell Leaders, with idempotent check-ins, per-day tabs, search, live counts, and undo.
@@ -296,7 +296,7 @@ The specification left several decisions open. This implementation uses:
 - **Event attendance window:** upcoming and current events show **Attendance**. Completed events show a completed status icon with an explanatory tooltip.
 - **Recurring events:** choose a weekday, generate for one month or one year, then choose one service or two services with a start and end time for each. Each occurrence becomes one event with one or two service attendance sheets. Generated occurrences can be deleted individually; a two-service occurrence can have its second service disabled until attendance exists on that service.
 - **Member email:** email is optional. When supplied it must be valid and unique; members without email display as **No email** throughout the directory, cells, attendance, and reports.
-- **Member Excel import:** Admins can upload `.xlsx`/`.xls` files from **Members → Import Members**. The first row must contain exactly `Lastname`, `Firstname`, `Role`, `Leader Lastname`, `Leader Firstname` in that order. Invalid headers show a notification; valid files open a read-only preview modal. Database import is not connected yet.
+- **Member Excel import:** Admins can drag one `.xlsx`/`.xls` file onto **Members → Import Members**, or click the button to choose one. Row 1 must contain exactly `A1 Lastname`, `B1 Firstname`, `C1 Role`, `D1 Leader Lastname`, `E1 Leader Firstname` in that order, case-insensitively. Invalid files or multiple files show a notification; a valid file opens an empty placeholder modal. Database import is not connected yet.
 - **Member QR passes:** one stable opaque token per member; only Admins can view or rotate a member’s QR code.
 - **Dashboard scope:** Admins see all data; Cell Leaders see aggregate data scoped to their own cell. Events-this-month counts remain church-wide.
 - **Dashboard item (e):** implemented as a **Recent events** widget.
@@ -356,9 +356,9 @@ Covered: token storage for Remember me, refresh rotation, login form validation,
 |---|---|
 | ![Events](docs/screenshots/events.png) | ![Recurring service attendance](docs/screenshots/attendance-recurring.png) |
 
-| Members import preview |
+| Members import |
 |---|
-| ![Members import preview](docs/screenshots/members-import.png) |
+| ![Members import](docs/screenshots/members-import.png) |
 
 ## Notes on the reference specification
 

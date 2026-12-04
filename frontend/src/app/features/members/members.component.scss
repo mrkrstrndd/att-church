@@ -6,6 +6,18 @@
   display: none;
 }
 
+.import-button {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.import-button--dragging {
+  border-color: var(--church-orange) !important;
+  background: rgba(232, 117, 26, 0.12) !important;
+  color: var(--church-orange-deep) !important;
+}
+
 .filters {
   display: flex;
   align-items: center;

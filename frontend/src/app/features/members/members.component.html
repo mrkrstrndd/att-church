@@ -4,7 +4,16 @@
   subtitle="Every person in the church family, their roles, and the cell that cares for them."
 >
   @if (auth.isAdmin()) {
-    <button mat-stroked-button type="button" (click)="memberImportInput.click()">
+    <button
+      mat-stroked-button
+      type="button"
+      class="import-button"
+      [class.import-button--dragging]="importDragging()"
+      (click)="memberImportInput.click()"
+      (dragover)="onImportDragOver($event)"
+      (dragleave)="onImportDragLeave($event)"
+      (drop)="onImportDrop($event)"
+    >
       <mat-icon>upload_file</mat-icon>
       Import Members
     </button>
