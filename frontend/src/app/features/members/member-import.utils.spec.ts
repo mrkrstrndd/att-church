@@ -1,4 +1,9 @@
-import { buildMemberForest, MemberImportRow, memberFullName } from './member-import.utils';
+import {
+  buildMemberForest,
+  flattenLeaderGroups,
+  MemberImportRow,
+  memberFullName
+} from './member-import.utils';
 
 describe('buildMemberForest', () => {
   const rows: MemberImportRow[] = [
@@ -72,5 +77,38 @@ describe('buildMemberForest', () => {
 
     expect(forest[0].children.length).toBe(1);
     expect(forest[0].children[0].leader).toBe('PIP pip');
+  });
+
+  it('ignores rows without both first and last names', () => {
+    const forest = buildMemberForest([
+      {
+        lastname: 'Pip',
+        firstname: 'Pip',
+        role: 'Leader',
+        leaderLastname: '',
+        leaderFirstname: ''
+      },
+      {
+        lastname: '1',
+        firstname: '',
+        role: 'Leader',
+        leaderLastname: '',
+        leaderFirstname: ''
+      }
+    ]);
+
+    expect(forest.length).toBe(1);
+    expect(memberFullName(forest[0])).toBe('Pip Pip');
+  });
+
+  it('flattens every leader into its own group', () => {
+    const groups = flattenLeaderGroups(buildMemberForest(rows));
+
+    expect(groups.map((group) => memberFullName(group.leader))).toEqual([
+      'Pip Pip',
+      'Al Gaite',
+      'Angely Allere'
+    ]);
+    expect(groups.map((group) => group.members.length)).toEqual([2, 2, 0]);
   });
 });

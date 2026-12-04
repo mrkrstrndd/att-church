@@ -2,15 +2,13 @@
 
 <mat-dialog-content>
   <p class="import-summary">
-    Members are grouped under their leaders. Leaders who also report to another leader appear inside
-    that leader’s group with their own group below.
+    Each leader is shown in a separate group. A leader who also belongs under another leader appears
+    as a member in that leader’s group and still gets their own separate group below.
   </p>
 
-  @if (data.groups.length > 0) {
+  @if (data.leaderGroups.length > 0) {
     <div class="leader-tree">
-      @for (group of data.groups; track $index) {
-        <app-member-import-tree [node]="group" />
-      }
+      <app-member-import-groups [groups]="data.leaderGroups" />
     </div>
   } @else {
     <div class="empty-tree">

@@ -6,10 +6,7 @@
 }
 
 .leader-tree {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  max-height: 55vh;
+  max-height: 60vh;
   overflow: auto;
   padding-right: 0.2rem;
 }

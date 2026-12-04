@@ -1,0 +1,39 @@
+@for (group of groups; track trackKey(group.leader)) {
+  <section class="leader-group">
+    <header class="leader-head">
+      <span class="leader-avatar">{{ initials(group.leader) }}</span>
+      <div class="leader-copy">
+        <strong>{{ fullName(group.leader) }}</strong>
+        <small>
+          {{ group.leader.role || 'Leader' }}
+          @if (group.leader.leader) {
+            · under {{ group.leader.leader }}
+          }
+        </small>
+      </div>
+      <span class="member-count">
+        {{ group.members.length }}
+        {{ group.members.length === 1 ? 'member' : 'members' }}
+      </span>
+    </header>
+
+    <div class="leader-body">
+      @for (member of group.members; track trackKey(member)) {
+        <article class="member-row">
+          <span class="member-avatar">{{ initials(member) }}</span>
+          <div class="member-copy">
+            <strong>{{ fullName(member) }}</strong>
+            <small>
+              {{ member.role || 'Member' }}
+              @if (member.leader) {
+                · under {{ member.leader }}
+              }
+            </small>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty-group">No members under this leader yet.</p>
+      }
+    </div>
+  </section>
+}

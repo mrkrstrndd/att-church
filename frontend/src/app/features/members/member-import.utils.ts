@@ -14,8 +14,17 @@ export interface MemberImportNode {
   children: MemberImportNode[];
 }
 
+export interface MemberImportLeaderGroup {
+  leader: MemberImportNode;
+  members: MemberImportNode[];
+}
+
 export function buildMemberForest(rows: MemberImportRow[]): MemberImportNode[] {
-  const nodes = rows.map<MemberImportNode>((row) => ({
+  const usableRows = rows.filter(
+    (row) => row.lastname.trim().length > 0 && row.firstname.trim().length > 0
+  );
+
+  const nodes = usableRows.map<MemberImportNode>((row) => ({
     lastname: row.lastname,
     firstname: row.firstname,
     role: row.role,
@@ -53,6 +62,35 @@ export function buildMemberForest(rows: MemberImportRow[]): MemberImportNode[] {
   }
 
   return roots;
+}
+
+export function flattenLeaderGroups(forest: MemberImportNode[]): MemberImportLeaderGroup[] {
+  const groups: MemberImportLeaderGroup[] = [];
+  const seen = new Set<string>();
+
+  const visit = (node: MemberImportNode): void => {
+    const key = memberKey(node.lastname, node.firstname);
+    if (seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+
+    const isLeader =
+      node.role.trim().toLowerCase() === 'leader' || node.children.length > 0;
+    if (isLeader) {
+      groups.push({ leader: node, members: node.children });
+    }
+
+    for (const child of node.children) {
+      visit(child);
+    }
+  };
+
+  for (const root of forest) {
+    visit(root);
+  }
+
+  return groups;
 }
 
 export function memberFullName(node: Pick<MemberImportNode, 'firstname' | 'lastname'>): string {
